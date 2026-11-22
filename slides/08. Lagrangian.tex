@@ -175,7 +175,7 @@ The dual problem is $\max_{\pi}\, \theta(\pi)$, of optimal value $w^*$.
 
 \begin{theorem}
 $\theta(\pi) \leq z^*$ for every $\pi$ (weak duality).
-If the functions are convex, the optimal value is finite and the Slater constraint qualification holds, then $w^* = z^*$ (strong duality).
+If the functions are convex, the optimal value is finite, and some nonanticipative point has each $(x_s, y_s)$ in the relative interior of $\cX_s$ (Slater), then $w^* = z^*$ (strong duality). For linear programs, feasibility is enough.
 \end{theorem}
 
 \begin{itemize}
@@ -222,11 +222,11 @@ For every $\pi'$ such that $\sum_s p_s \pi'_s = 0$,
 
 \begin{itemize}
 \item
-A {\blue supergradient} of the concave function $\theta$ at $\pi$ is a vector $g$ such that $\theta(\pi') \leq \theta(\pi) + \langle g, \pi' - \pi \rangle$ for all $\pi'$: the affine function it defines lies above $\theta$ and touches it at $\pi$, as a subgradient defines one below a convex function.
+A {\blue supergradient} of the concave function $\theta$, defined on the subspace $\sum_s p_s \pi_s = 0$, at $\pi$ is a vector $g$ such that $\theta(\pi') \leq \theta(\pi) + \langle g, \pi' - \pi \rangle$ for all $\pi'$ in that subspace: the affine function it defines lies above $\theta$ and touches it at $\pi$, as a subgradient defines one below a convex function.
 \item
 With the inner product $\langle \pi, \pi' \rangle_p = \sum_s p_s \pi_s^T \pi'_s$, weighted by the probabilities as the Lagrangian is, the lemma reads $\theta(\pi') \leq \theta(\pi) + \langle r, \pi' - \pi \rangle_p$: the residuals $r$ form a {\red supergradient} of $\theta$ at $\pi$. With the usual inner product, the supergradient is $(p_s r_s)_s$.
 \item
-If each scenario problem has a unique solution in $x_s$ and a bounded feasible set, $\theta$ is differentiable at $\pi$ and $r$ is its gradient (Danskin's theorem). Otherwise, different solutions give different supergradients.
+If each scenario problem has a unique solution in $x_s$ and a bounded feasible set, $\theta$ is differentiable at $\pi$, on that subspace, and $r$ is its gradient (Danskin's theorem). Otherwise, different solutions give different supergradients.
 \item
 The general result, constraint values at a minimizer of the Lagrangian: KKT background notes.
 \end{itemize}
@@ -258,28 +258,16 @@ The step: a maximizer of $\theta(\pi^{\nu} + \alpha r^{\nu})$ over $\alpha \geq 
 \frametitle{Dual ascent: the update as a penalty}
 \small
 
-Write $\varphi_s(x_s, y_s) = f^1(x_s) + f^2(y_s,\xi_s) + (\pi_s^{\nu})^T x_s$, the objective of scenario $s$ at iteration $\nu$. After Step 3, the objective at iteration $\nu+1$ is
-\[
-\varphi_s(x_s, y_s) + \alpha^{\nu} (r_s^{\nu})^T x_s .
-\]
+Write $\varphi_s(x_s, y_s) = f^1(x_s) + f^2(y_s,\xi_s) + (\pi_s^{\nu})^T x_s$, the objective of scenario $s$ at iteration $\nu$. After Step 3, the objective at iteration $\nu+1$ is $\varphi_s(x_s, y_s) + \alpha^{\nu} (r_s^{\nu})^T x_s$.
 \begin{itemize}
 \item
 {\it A linear penalty.} Each unit of $x_{s,j}$ costs $\alpha^{\nu} r_{s,j}^{\nu}$ more: more expensive if $x_{s,j}^{\nu} > \bar{x}_j^{\nu}$, cheaper if $x_{s,j}^{\nu} < \bar{x}_j^{\nu}$. The step must be positive: with $\alpha^\nu < 0$, the deviations would be rewarded.
-\end{itemize}
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Dual ascent: the penalty seen from the mean}
-
-The mean $\bar{x}^{\nu}$ is the nonanticipative candidate. How does the objective of scenario $s$ at iteration $\nu+1$ compare $x_s^{\nu}$ with it?
-\begin{itemize}
 \item
-Up to a constant, the extra term measures the deviation from the mean:
+{\it Seen from the mean}, the nonanticipative candidate: up to a constant, the extra term measures the deviation from $\bar{x}^{\nu}$,
 \[
 \alpha^{\nu} (r_s^{\nu})^T x_s = \alpha^{\nu} (r_s^{\nu})^T (x_s - \bar{x}^{\nu}) + \alpha^{\nu} (r_s^{\nu})^T \bar{x}^{\nu}.
 \]
-The first term is zero at $\bar{x}^{\nu}$, positive on the side of $x_s^{\nu}$, negative beyond the mean.
+The first term is zero on the hyperplane through $\bar{x}^{\nu}$ orthogonal to $r_s^{\nu}$, positive in the half-space that contains $x_s^{\nu}$, negative in the other one.
 \item
 At $x_s = x_s^{\nu}$, it is $\alpha^{\nu} (r_s^{\nu})^T (x_s^{\nu} - \bar{x}^{\nu}) = \alpha^{\nu} \| r_s^{\nu} \|^2$, positive unless the scenario already agrees with the mean.
 \end{itemize}
@@ -308,11 +296,11 @@ Adding them, and dividing by $\alpha^{\nu} > 0$: $(r_s^{\nu})^T x_s^{\nu+1} \leq
 
 \begin{itemize}
 \item
-At the stop, the solution is feasible for the original program and its cost is $\theta(\pi^{\nu}) \leq z^*$: it is optimal.
+At the stop, the solution is feasible for the original program. Since all the $x_s^{\nu}$ equal $\bar{x}^{\nu}$ and $\sum_s p_s \pi_s^{\nu} = 0$, the term in $\pi$ vanishes: its cost is $\theta(\pi^{\nu}) \leq z^*$, and it is optimal.
 \item
 Each iteration provides the lower bound $\theta(\pi^{\nu})$ and a candidate $\bar{x}^{\nu}$, which satisfies the first-stage constraints by convexity.
 \item
-If the scenario problems have unique solutions, $\theta$ is differentiable and $r^{\nu}$ is an {\blue ascent direction}. With a line search, every limit point of the sequence is optimal when the set of optimal solutions is bounded.
+If the scenario problems have unique solutions, $\theta$ is differentiable and $r^{\nu}$ is an {\blue ascent direction}. With a line search, every limit point of the sequence is optimal when the set of optimal multipliers is bounded.
 \item
 Otherwise, as for linear programs, $r^{\nu}$ is only a supergradient, which need not be an ascent direction, and the scenario solutions may remain different at an optimal $\pi$.
 \item
@@ -525,6 +513,7 @@ To make this program separable by scenario, we fix $\hat{x}_t^{(s)}$, and solve 
 	\end{aligned}
 	$$
 	%\end{equation}
+	With $\hat{x}^{(s),\nu}$ fixed, the terms $-{\pi_t^{(s),\nu}}^T \hat{x}_t^{(s),\nu}$ are constants: this is the objective of the two-stage slides, $\pi^T x$ plus the penalty, stage by stage.
 \end{description}
 
 \end{frame}
@@ -544,6 +533,7 @@ To make this program separable by scenario, we fix $\hat{x}_t^{(s)}$, and solve 
 	\pi_t^{(s), \nu+1} =  \pi_t^{(s),\nu} + \rho^\nu \left( x_t^{(s),\nu+1} -  \hat{x}_t^{(s),\nu+1}  \right),
 	\]
 	for $t = 1, \dots, H, \, s \in \mathcal{S}$.
+	As with two stages, the residuals have a zero conditional mean, so the update keeps $\sum_{s' \in \cS_t^{(s)}} p_{s'} \pi_t^{(s'),\nu} = 0$ at every node: the terms ${\pi_t^{(s)}}^T \hat{x}_t^{(s)}$ vanish in expectation.
 	\item[Step 4.]
 	Stop if convergence is achieved.
 	Otherwise, set $\nu \leftarrow \nu + 1$ and return to Step 1.
@@ -584,7 +574,7 @@ J. M. Mulvey and H. Vladimirou (1991), ``Applying the progressive hedging algori
 
 \begin{itemize}
 \item
-The \verb|StochasticPrograms.jl| package (Julia) proposes an implementation of the progressive hedging algorithm, but limited to two stages.
+The \verb|StochasticPrograms.jl| package (Julia) provides an implementation of the progressive hedging algorithm, but limited to two stages.
 \item
 The \verb|mpi-sppy| package (Python, built on Pyomo) implements progressive hedging for two-stage and multistage problems, in parallel with MPI.
 \end{itemize}
@@ -643,7 +633,7 @@ We assume that all functions $f^2(\cdot,\xi)$, $b_i^2(\cdot,\xi)$ and $g_i^2(\cd
 %\end{frame}
 
 \begin{frame}
-	\frametitle{Properties - assumptions}
+	\frametitle{Properties: assumptions}
 	
 	We extend the definitions of $K_1$ and $K_2$ of the linear case (two-stage slides).
 	\begin{align*}
@@ -796,14 +786,11 @@ $x^*$ is optimal iff there exists $\lambda^*$ such that $(x^*, \lambda^*)$ satis
 
 \begin{itemize}
 \item
-Nonlinear problem.
+The two-stage program is nonlinear in general: a descent method builds a search direction, then a step along it.
 \item
-We aim to build a search direction and compute a step along this direction to reduce the objective.
+Classical nonlinear methods assume that the (sub)gradients of $\calQ$ are available and cheap. Not here: each one requires solving the $S$ second-stage problems.
 \item
-Problem: classical nonlinear methods assume that the (sub-)gradients of $\calQ$ are available and cheap to obtain.
-Not the case here.
-\item
-Link the first and second stages in order to avoid optimization subproblems when building search directions.
+The second-stage constraints are those that link $x$ and $y(\xi)$. Dualizing them separates the evaluation of the dual function: one problem in $x$, and one problem in $y_s$ per scenario, independent of $x$.
 \end{itemize}
 
 \end{frame}
@@ -840,28 +827,23 @@ Assumption: the minimization that defines $\theta(\pi)$ has a {\red unique} mini
 
 \begin{algo}{Lagrangian dual ascent method}
 \begin{description}
-\item[Step 0.] Let $\pi^{0,s} \geq 0$, $s = 1,\ldots,S$, $\pi^0 = (\pi^{0,1},\ldots,\pi^{0,S})$, $\nu = 0$.
+\item[Step 0.] Choose $\pi_s^0 \geq 0$, $s = 1,\ldots,S$, and set $\nu = 0$.
 \item[Step 1.]
-Given $\pi = \pi^{\nu}$ in the dual problem, consider the solution
-$(x^{\nu}, y_1^{\nu},\ldots{},y_S^{\nu})$.
-For $s = 1, \ldots{}, S$, define
+Let $(x^{\nu}, y_1^{\nu},\ldots{},y_S^{\nu})$ be the minimizer that defines $\theta(\pi^{\nu})$.
+For $s = 1, \ldots{}, S$, the residuals of the second-stage constraints are
 $$
-r_i^s = b_i^2(x^{\nu},\xi_s)+g_i^2(y_s^{\nu},\xi_s),
+r_{s,i}^{\nu} = b_i^2(x^{\nu},\xi_s)+g_i^2(y_s^{\nu},\xi_s),\quad i = 1, \ldots, m_2.
 $$
-the residual of the second-stage constraints. Stop when $r_i^s \leq 0$ and $\pi_i^{\nu,s} r_i^s = 0$ for every $i$, $s$: feasibility and complementarity.
+Stop when $r_{s,i}^{\nu} \leq 0$ and $\pi_{s,i}^{\nu} r_{s,i}^{\nu} = 0$ for every $i$ and $s$: feasibility and complementarity.
 \item[Step 2.]
-Choose a step $\alpha^{\nu} \geq 0$ and set
-$
-\pi^{\nu+1,s} = \max\{\pi^{\nu,s} + \alpha^{\nu}r^s, 0\}.
-$
-Set $\nu := \nu+1$ and check convergence. If we have not yet converged, return to Step 1.
+Choose a step $\alpha^{\nu} > 0$, set $\pi_s^{\nu+1} = \max\{\pi_s^{\nu} + \alpha^{\nu} r_s^{\nu}, 0\}$ (componentwise) for every $s$, $\nu = \nu+1$, and return to Step 1.
 \end{description}
 \end{algo}
 
 \end{frame}
 
 \begin{frame}
-\frametitle{Properties - convergence}
+\frametitle{Properties: convergence}
 \small
 
 \begin{itemize}
@@ -871,7 +853,7 @@ The uniqueness of the inner minimizer is what makes $\theta$ {\red differentiabl
 \item
 Stopping on complementarity rather than on $r = 0$ matters for the same reason: at the optimum the inactive constraints keep a strictly negative residual.
 \item
-Either the algorithm converges to an optimal solution, or, assuming a bounded set of optimal solutions, it produces an infinite sequence where all limit points are optimal.
+Either the algorithm converges to an optimal solution, or, assuming a bounded set of optimal multipliers, it produces an infinite sequence where all limit points are optimal.
 \item
 Good performance if the number of dual iterations is small compared to the number of function evaluations that would be required by solving the original problem directly.
 \item
