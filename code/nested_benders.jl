@@ -289,34 +289,49 @@ parent_decision(nb::NestedProblem, x̂, k) =
     nb.tree.nodes[k].parent == 0 ? Float64[] : x̂[nb.tree.nodes[k].parent]
 
 """
-    forward_pass!(nb, x̂, results) -> (feasible, lower, upper)
+    forward_pass!(nb, x̂, results) -> (lower, upper)
 
 Solve the nodes stage by stage, each at the trial decision of its parent, and store the trial
-decisions in `x̂` and the solutions in `results`. The first-stage value is a lower bound. If every
-node is feasible, the trial decisions are a nonanticipative policy, and its expected cost,
-`Σ_k P(k) c_k' x̂_k`, an upper bound. If some nodes of a stage are infeasible, their parents receive
-feasibility cuts and the pass stops there.
+decisions in `x̂` and the solutions in `results`. If some nodes of stage `t` are infeasible, their
+parents receive feasibility cuts, and the pass resumes from them: nothing above a parent has changed,
+so it is solved again at the same trial decision, with its new cut; if it becomes infeasible in turn,
+the cut climbs one more stage. Only the nodes whose problem or trial decision has changed are solved
+again. At the end, every node is feasible: the trial decisions form a nonanticipative policy, whose
+expected cost `Σ_k P(k) c_k' x̂_k` is an upper bound; the first-stage value is a lower bound.
 """
 function forward_pass!(nb::NestedProblem, x̂, results)
-    tree, lower, upper = nb.tree, NaN, 0.0
-    for t in 1:nstages(tree)
-        infeasible = false
+    tree = nb.tree
+    n = length(tree.nodes)
+    cost = zeros(n)               # stage cost c_k' x̂_k of each node, at its last solution
+    pending = falses(n)           # the nodes to solve: new problem or new trial decision
+    pending[1] = true
+    t = 1
+    while t <= nstages(tree)
+        cut_receivers = Int[]
         for k in stage_nodes(tree, t)
+            pending[k] || continue
+            pending[k] = false
             r = solve_node!(nb.nodes[k], parent_decision(nb, x̂, k))
             results[k] = r
             if r.feasible
                 x̂[k] = value.(nb.nodes[k].xout)
-                upper += node_probability(tree, k) * value(nb.nodes[k].stage_cost)
-                t == 1 && (lower = r.value)
+                cost[k] = value(nb.nodes[k].stage_cost)
+                pending[tree.children[k]] .= true          # their trial decision has changed
             else
-                parent = tree.nodes[k].parent
-                add_feasibility_cut!(nb.nodes[parent], x̂[parent], r)
-                infeasible = true
+                j = tree.nodes[k].parent
+                add_feasibility_cut!(nb.nodes[j], x̂[j], r)
+                push!(cut_receivers, j)
             end
         end
-        infeasible && return (feasible = false, lower = lower, upper = Inf)
+        if isempty(cut_receivers)
+            t += 1                                          # go down
+        else
+            pending[cut_receivers] .= true                  # go back up to the parents, which
+            t -= 1                                          # solve_node! stops at the root
+        end
     end
-    return (feasible = true, lower = lower, upper = upper)
+    upper = sum(node_probability(tree, k) * cost[k] for k in 1:n)
+    return (lower = results[1].value, upper = upper)
 end
 
 """
@@ -364,10 +379,10 @@ function nested_benders!(nb::NestedProblem; max_iterations::Int = 100, tolerance
         push!(history, record)
         verbose && @printf("%5d %14.6f %14.6f %11.3e %6d %6d %6d\n", ν, fp.lower, fp.upper, gap,
                            record.optimality_cuts, record.feasibility_cuts, record.solves)
-        if fp.feasible && gap <= tolerance * max(1.0, abs(fp.upper))
+        if gap <= tolerance * max(1.0, abs(fp.upper))
             return (status = :optimal, lower = fp.lower, upper = fp.upper, x̂ = x̂, history = history)
         end
-        fp.feasible && backward_pass!(nb, x̂, results)
+        backward_pass!(nb, x̂, results)
     end
     return (status = :iteration_limit, lower = history[end].lower, upper = history[end].upper,
             x̂ = x̂, history = history)

@@ -603,10 +603,33 @@ Hence the {\red feasibility cut}, a new row of $NLSD(t-1,j)$,
 \]
 satisfied by every decision that keeps node $k$ feasible, and violated by $\hat{x}_{t-1,j}$.
 \item
-If the parent becomes infeasible, it sends a feasibility cut to its own parent; if the first stage does, the problem is infeasible.
+If the parent becomes infeasible, it sends a feasibility cut to its own parent; if the first stage does, the problem is infeasible (next slide).
 None is needed with relatively complete recourse, as in the financial example.
 \end{itemize}
 \end{small}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Nested decomposition: after an infeasibility}
+
+\begin{itemize}
+\item
+When node $k$ of stage $t$ is infeasible, its parent $j = a(k)$ receives a feasibility cut. Only the problem of $j$ has changed: the problems above $j$, hence the trial decision that $j$ receives, are the same.
+\item
+The forward pass therefore {\red resumes from the parent}: $j$ is solved again, at the same trial decision, with its new cut, and
+\begin{itemize}
+\item
+either finds another decision, which satisfies the cut, and the pass goes down again, through the subtree of $j$;
+\item
+or becomes infeasible, and sends a feasibility cut to its own parent, from which the pass resumes.
+\end{itemize}
+\item
+The cuts climb the tree until a node finds a decision that its descendants accept. If the first stage becomes infeasible, the problem is infeasible.
+\item
+Only the nodes whose problem or trial decision has changed are solved again, and every pass reaches the leaves, with an upper bound (\texttt{code/nested\_benders.jl}).
+Birge and Louveaux (Section~6.1) also return to the parent at once, but then turn back towards the root.
+\end{itemize}
 
 \end{frame}
 
@@ -617,8 +640,8 @@ None is needed with relatively complete recourse, as in the financial example.
 \begin{column}{0.62\textwidth}
 \small
 {\red Forward pass}: solve the first-stage problem, send $\hat{x}_1$ to its children, solve them, and so on down to stage $H$.
-An infeasible node sends a feasibility cut to its parent, and a new forward pass starts.
-Otherwise, the trial decisions form a nonanticipative policy, whose expected cost is an {\red upper bound}.
+An infeasible node sends a feasibility cut to its parent, and the pass resumes from the parent.
+At the end, the trial decisions form a nonanticipative policy, whose expected cost is an {\red upper bound}.
 
 \medskip
 
