@@ -120,7 +120,7 @@
       fw/.style={->,blue,line width=1pt},
       bw/.style={->,red,line width=1pt},
       lb/.style={font=\scriptsize}]
-    \node[draw,line width=0.9pt,minimum width=2.4cm,minimum height=1.2cm] (b) at (0,0) {$NLSD(t,k)$};
+    \node[draw,line width=0.9pt,minimum width=2.4cm,minimum height=1.2cm] (b) at (0,0) {$NLDS(t,k)$};
     \node[nd] (a) at (-5.0,0) {};
     \node[lb,left=3pt of a,align=right] {parent $a(k)$\\stage $t-1$};
     \foreach \c/\y in {1/0.8,2/0,3/-0.8} { \node[nd] (c\c) at (5.4,\y) {}; }
@@ -479,7 +479,7 @@ $t = H + 1$ & $(-q, r)$ & $(-1, 1)$ & $G$ & $\xi_{H+1}^T$ \\
 For instance, $W_t x_t = h_t - T_{t-1} x_{t-1}$ reads $\mathbf{1}^T x_t = \xi_t^T x_{t-1}$ for $2 \leq t \leq H$: the wealth is reinvested.
 \begin{itemize}
 \item
-$H$ periods, but $H + 1$ stages: the surplus and the shortfall are a last recourse decision, made once all the returns are known.
+$H$ periods, but $H + 1$ stages: the surplus and the shortfall are a last recourse decision, made once all the returns are known. In the nested decomposition slides, $H$ stands for the number of stages, $H + 1$ here.
 \item
 The randomness lies in the technology matrices only.
 \end{itemize}
@@ -528,7 +528,7 @@ On a finite tree, there is one function $\calQ_{t+1}(\cdot, \xi_{[t]})$ per node
 \frametitle{Nested decomposition}
 
 The nested L-shaped method (Birge, 1985) applies the L-shaped method recursively on the tree.
-Node $k$ at stage $t$, {\red master} of its children and {\red subproblem} of its parent $a(k)$, solves the nested L-shaped decomposition subproblem $NLSD(t,k)$:
+Node $k$ at stage $t$, {\red master} of its children and {\red subproblem} of its parent $a(k)$, solves the nested L-shaped decomposition subproblem $NLDS(t,k)$:
 \begin{align*}
 \min\nolimits_{x_{t,k} \geq 0,\, \theta_{t,k}}\ & c_{t,k}^T x_{t,k} + \theta_{t,k} \\
 \mbox{s.t. }\ & W_t x_{t,k} = h_{t,k} - T_{t-1,k}\, \hat{x}_{t-1,a(k)}, \quad (\pi_{t,k}) \\
@@ -540,7 +540,7 @@ Node $k$ at stage $t$, {\red master} of its children and {\red subproblem} of it
 \item
 $c_{t,k}$, $h_{t,k}$, $T_{t-1,k}$: values of $c_t$, $h_t$, $T_{t-1}$ at node $k$; $\hat{x}_{t-1,a(k)}$: trial decision of the parent; $r_{t,k}$, $s_{t,k}$: numbers of cuts received so far;
 \item
-$\theta_{t,k}$ underestimates the expected cost-to-go at node $k$, $\calQ_{t+1}(x_{t,k}, \xi_{[t]})$, and is bounded below by a constant, like $\theta^0$ in the L-shaped dual decomposition; $\theta_{H,k} \equiv 0$.
+$\theta_{t,k}$ underestimates the expected cost-to-go at node $k$, $\calQ_{t+1}(x_{t,k}, \xi_{[t]})$, and is bounded below by a constant, like $\theta^0$ in the L-shaped method; $\theta_{H,k} \equiv 0$.
 \end{itemize}
 \end{small}
 
@@ -557,7 +557,7 @@ $\theta_{t,k}$ underestimates the expected cost-to-go at node $k$, $\calQ_{t+1}(
 \item
 {\red Subproblem of its parent} (left): solved at the trial decision of $a(k)$, it returns a cut built from its optimal value $v_{t,k}$ and the multipliers $\pi_{t,k}$, or a feasibility cut if it is infeasible (next slides).
 \item
-{\red Master problem of its children} (right): its solution $\hat{x}_{t,k}$ is their trial decision, and their cuts become the rows $D_{t,k,\ell}$ and $E_{t,k,\ell}$ of $NLSD(t,k)$.
+{\red Master problem of its children} (right): its solution $\hat{x}_{t,k}$ is their trial decision, and their cuts become the rows $D_{t,k,\ell}$ and $E_{t,k,\ell}$ of $NLDS(t,k)$.
 \item
 Blue: forward pass, from the root to the leaves; red: backward pass, back to the root. The root has no parent, a leaf no child.
 \end{itemize}
@@ -568,7 +568,7 @@ Blue: forward pass, from the root to the leaves; red: backward pass, back to the
 \frametitle{Nested decomposition: cuts}
 
 Let $v_{t,k}$ be the optimal value of node $k$, and $p(k, t \mid j, t-1)$ the probability of moving from node $j$ to its child $k \in \calD_t(j)$.
-The optimality cut of node $j$ at stage $t-1$, a new row of $NLSD(t-1,j)$, averages the supporting hyperplanes of its children:
+The optimality cut of node $j$ at stage $t-1$, a new row of $NLDS(t-1,j)$, averages the supporting hyperplanes of its children:
 \[
 \theta_{t-1,j} \geq \sum_{k \in \calD_t(j)} p(k, t \mid j, t-1) \left( v_{t,k} - \pi_{t,k}^T T_{t-1,k} \left( x_{t-1,j} - \hat{x}_{t-1,j} \right) \right).
 \]
@@ -586,7 +586,7 @@ The slope only involves the multipliers $\pi_{t,k}$ of the constraints linking n
 \begin{frame}
 \frametitle{Nested decomposition: feasibility cuts}
 
-If $NLSD(t,k)$ is infeasible for the trial decision $\hat{x}_{t-1,j}$ of its parent $j = a(k)$, the solver returns a {\red certificate of infeasibility} (Farkas' lemma, linear programming background notes): $\pi_{t,k}$ and $\rho_{t,k} \geq 0$ such that
+If $NLDS(t,k)$ is infeasible for the trial decision $\hat{x}_{t-1,j}$ of its parent $j = a(k)$, the solver returns a {\red certificate of infeasibility} (Farkas' lemma, linear programming background notes): $\pi_{t,k}$ and $\rho_{t,k} \geq 0$ such that
 \[
 \pi_{t,k}^T W_t + \rho_{t,k}^T D_{t,k} \leq 0
 \quad \text{and} \quad
@@ -597,7 +597,7 @@ where $D_{t,k}$ and $d_{t,k}$ stack the feasibility cuts of node $k$ ($\theta_{t
 \begin{itemize}
 \item
 If $x_{t,k} \geq 0$ solves node $k$ for some $x_{t-1}$, then $\pi_{t,k}^T (h_{t,k} - T_{t-1,k} x_{t-1}) + \rho_{t,k}^T d_{t,k} \leq (\pi_{t,k}^T W_t + \rho_{t,k}^T D_{t,k})\, x_{t,k} \leq 0$.
-Hence the {\red feasibility cut}, a new row of $NLSD(t-1,j)$,
+Hence the {\red feasibility cut}, a new row of $NLDS(t-1,j)$,
 \[
 \pi_{t,k}^T T_{t-1,k}\, x_{t-1,j} \geq \pi_{t,k}^T h_{t,k} + \rho_{t,k}^T d_{t,k},
 \]

@@ -114,7 +114,7 @@ conditioning disappears and a single $\QQ_{t+1}(x_t)$ serves the whole stage.}
 \begin{frame}
 \frametitle{Recap: nested L-shaped method}
 
-At node $k = 1, \ldots, N_t$ of stage $t$, nested decomposition solves the problem $NLSD(t,k)$
+At node $k = 1, \ldots, N_t$ of stage $t$, nested decomposition solves the problem $NLDS(t,k)$
 \begin{align*}
 \min\nolimits_{x_{t,k} \geq 0,\, \theta_{t,k}}\ & c_{t,k}^T x_{t,k} + \theta_{t,k} \\
 \mbox{s.t. }\ & W_t x_{t,k} = h_{t,k} - T_{t-1,k}\, \hat{x}_{t-1,a(k)}, \quad (\pi_{t,k}) \\
@@ -124,7 +124,7 @@ At node $k = 1, \ldots, N_t$ of stage $t$, nested decomposition solves the probl
 \begin{small}
 \begin{itemize}
 \item
-$NLSD$: nested L-shaped decomposition subproblem; $N_t$: number of nodes at stage $t$; $a(k)$:
+$NLDS$: nested L-shaped decomposition subproblem; $N_t$: number of nodes at stage $t$; $a(k)$:
 parent of node $k$; $\theta_{t,k}$: approximation of the expected cost-to-go, bounded below by a constant
 ($0$ if the costs are nonnegative), which matters until its first cut; $\theta_{H,k} \equiv 0$.
 \item
@@ -140,14 +140,14 @@ a child; none is needed with relatively complete recourse.
 \begin{frame}
 \frametitle{Recap: optimality cuts}
 
-For a node $j$ at stage $t-1$, solve $NLSD(t,k)$ at $\hat{x}_{t-1,j}$ for each of its children
+For a node $j$ at stage $t-1$, solve $NLDS(t,k)$ at $\hat{x}_{t-1,j}$ for each of its children
 $k \in \DD_t(j)$, with optimal value $v_{t,k}$, and compute
 \begin{align*}
 E &= \sum\nolimits_{k \in \DD_t(j)} p(k, t\,|\,j, t - 1)\, \pi_{t,k}^T T_{t-1,k}, \\
 e &= \sum\nolimits_{k \in \DD_t(j)} p(k, t\,|\,j, t - 1) \left( v_{t,k} + \pi_{t,k}^T T_{t-1,k}\, \hat{x}_{t-1,j} \right),
 \end{align*}
 with $p(k, t\,|\,j, t - 1)$ the probability of moving from $j$ to $k$, then add the cut
-$E x_{t-1,j} + \theta_{t-1,j} \geq e$ to $NLSD(t-1,j)$.
+$E x_{t-1,j} + \theta_{t-1,j} \geq e$ to $NLDS(t-1,j)$.
 
 \begin{small}
 \begin{itemize}
@@ -383,7 +383,7 @@ when the noise follows an autoregressive model.
 
 \begin{itemize}
 	\item
-Solve $NLSD(1, 1)$. Let $x_{1,1}$ be the optimal solution.
+Solve $NLDS(1, 1)$. Let $x_{1,1}$ be the optimal solution.
 Initialize $\hat{x}_{1,i} = x_{1,1}$ for $i = 1,\ldots,K$.
 \item
 For $t = 2,\ldots, H$, $i = 1,\ldots, K$,
@@ -392,7 +392,7 @@ For $t = 2,\ldots, H$, $i = 1,\ldots, K$,
 sample a realization $\xi_{t,i}$ among $\xi_{t,k}$, $k = 1,\ldots,M_t$, with probabilities
 $p_{t,k}$, which determines $(c_{t,i}, h_{t,i}, T_{t-1,i})$;
 \item
-solve $NLSD(t, i)$ with the trial decision $\hat{x}_{t-1,i}$;
+solve $NLDS(t, i)$ with the trial decision $\hat{x}_{t-1,i}$;
 \item
 store the optimal solution as $\hat{x}_{t,i}$, and the stage cost
 $c_{t,i}^T\hat{x}_{t,i}$.
@@ -401,8 +401,8 @@ $c_{t,i}^T\hat{x}_{t,i}$.
 
 \mbox{}
 
-With shared cuts, $NLSD(t,k)$ depends on the node only through its realization: $k$ now indexes the
-$M_t$ realizations of $\xi_t$, and $NLSD(t,i)$ is the problem of the realization drawn in scenario $i$.
+With shared cuts, $NLDS(t,k)$ depends on the node only through its realization: $k$ now indexes the
+$M_t$ realizations of $\xi_t$, and $NLDS(t,i)$ is the problem of the realization drawn in scenario $i$.
 The stage costs exclude $\theta_{t,i}$: otherwise the future would be counted twice.
 
 \end{frame}
@@ -415,7 +415,7 @@ The stage costs exclude $\theta_{t,i}$: otherwise the future would be counted tw
 For $t = H, H - 1,\ldots, 2$, for $i = 1,\ldots, K$,
 \begin{itemize}
 	\item
-solve $NLSD(t, k)$ with the trial decision $\hat{x}_{t-1,i}$, for $k = 1,\ldots, M_t$, with
+solve $NLDS(t, k)$ with the trial decision $\hat{x}_{t-1,i}$, for $k = 1,\ldots, M_t$, with
 optimal value $v_{t,k,i}$ and multipliers $\pi_{t,k,i}$;
 \item
 compute
@@ -428,7 +428,7 @@ add the optimality cut
 $
 E_{t-1,i}\, x_{t-1} + \theta_{t-1} \geq e_{t-1,i}
 $
-to $NLSD(t - 1, k)$, $k = 1,\ldots, M_{t-1}$.
+to $NLDS(t - 1, k)$, $k = 1,\ldots, M_{t-1}$.
 \end{itemize}
 \end{itemize}
 The same cut is added to every node of stage $t-1$: this is cut sharing. Under stagewise
@@ -440,7 +440,7 @@ independence, $p_{t,k}$ is the probability $p(k, t\,|\,j, t-1)$ of the recap, wh
 \frametitle{Probabilistic upper bound}
 
 Suppose we draw a scenario $i$, that is a realization of $(\xi_{t})$, $t = 2,\ldots,H$, and
-solve $NLSD(t, i)$ for $t = 1,\ldots,H$ (noting that for $t = 1$, the problem is
+solve $NLDS(t, i)$ for $t = 1,\ldots,H$ (noting that for $t = 1$, the problem is
 deterministic).
 \begin{itemize}
 \item
@@ -471,8 +471,8 @@ fall below the optimal value.
 \frametitle{Termination criterion: a hypothesis test}
 
 {\small
-The optimal value of $NLSD(1, 1)$, solved at the start of a forward pass, is a lower bound $z_{LB}$:
-the cuts are an outer approximation of the expected cost-to-go, hence $NLSD(1,1)$ is a relaxation of
+The optimal value of $NLDS(1, 1)$, solved at the start of a forward pass, is a lower bound $z_{LB}$:
+the cuts are an outer approximation of the expected cost-to-go, hence $NLDS(1,1)$ is a relaxation of
 the original problem. With $z^*$ the optimal value, $z_{LB} \leq z^* \leq \mu$, and the current policy is optimal when
 $\mu = z_{LB}$. We test
 $$
@@ -538,7 +538,7 @@ built with a small $K$ in the meantime.
 \begin{algorithmic}[1]
 \State Set $K$, $\alpha$, the maximum number of iterations; start with no cut, each $\theta_t$ bounded below.
 \Repeat
-  \State \textbf{Forward pass}: solve $NLSD(1,1)$, set $z_{LB}$ to its optimal value;
+  \State \textbf{Forward pass}: solve $NLDS(1,1)$, set $z_{LB}$ to its optimal value;
   \State \quad simulate $K$ scenarios, collect the trial solutions $\hat{x}_{t,i}$ and the costs $z_i$;
   \State \quad compute $\overline{z}_K$ and $\hat{s}$.
   \If{$z_{LB} \geq \overline{z}_K - \Phi^{-1}(1-\alpha/2)\hat{s}/\sqrt{K}$}
