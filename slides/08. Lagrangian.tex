@@ -79,7 +79,7 @@ The L-shaped method, nested decomposition and SDDP decompose the problem {\blue 
 \item
 Lagrangian methods decompose it {\blue by scenario}. A scenario taken alone gives a deterministic problem; only the {\red nonanticipativity constraints} tie the scenarios together.
 \item
-These constraints are relaxed, and their violation is priced by multipliers: each iteration solves $S$ independent deterministic problems, possibly in parallel.
+These constraints are relaxed, and their violation is penalized through multipliers: each iteration solves $S$ independent deterministic problems, possibly in parallel.
 \item
 Convexity is enough: the functions need not be linear.
 \item
@@ -154,16 +154,16 @@ L(x, y, \pi) = \sum_{s=1}^S p_s \left( f^1(x_s) + f^2(y_s,\xi_s) + \pi_s^T (x_s 
 \]
 \begin{itemize}
 \item
-The constraints are equalities: $\pi_s$ is unrestricted in sign.
+The nonanticipativity constraints are equalities: $\pi_s$ is unrestricted in sign.
 \item
-With $\bar{\pi} = \sum_k p_k \pi_k$, we have $\sum_s p_s \pi_s^T (x_s - \bar{x}) = \sum_s p_s (\pi_s - \bar{\pi})^T x_s$: the Lagrangian is {\red separable} by scenario.
+For fixed $\pi$, with $\bar{\pi} = \sum_k p_k \pi_k$, we have $\sum_s p_s \pi_s^T (x_s - \bar{x}) = \sum_s p_s (\pi_s - \bar{\pi})^T x_s$: $\bar{x}$ disappears, and the Lagrangian is a sum of $S$ terms, each in $(x_s, y_s)$ alone; it is {\red separable} by scenario.
 \item
 Only $\pi_s - \bar{\pi}$ matters: we impose $\sum_s p_s \pi_s = 0$, and the dual function is
 \[
 \theta(\pi) = \sum_{s=1}^S p_s \min_{(x_s, y_s) \in \cX_s} \left\lbrace f^1(x_s) + f^2(y_s,\xi_s) + \pi_s^T x_s \right\rbrace.
 \]
 \item
-$\pi_s$ is a price on the first-stage decision of scenario $s$.
+$\pi_s$ adds the linear term $\pi_s^T x_s$ to the objective of scenario $s$ only.
 \end{itemize}
 
 \end{frame}
@@ -206,7 +206,7 @@ For every $\pi'$ such that $\sum_s p_s \pi'_s = 0$,
 \item
 {\it Optimality at $\pi$}: $\theta(\pi) = \sum_s p_s \left( f^1(x_s) + f^2(y_s,\xi_s) + \pi_s^T x_s \right)$.
 \item
-{\it Feasibility at $\pi'$}: the prices do not change $\cX_s$, so $(x_s, y_s)$ is feasible for the scenario problem at $\pi'$, whose minimum is at most its value there. With 1,
+{\it Feasibility at $\pi'$}: the multipliers do not change $\cX_s$, so $(x_s, y_s)$ is feasible for the scenario problem at $\pi'$, whose minimum is at most its value there. With 1,
 \[
 \theta(\pi') \leq \textstyle\sum_s p_s \left( f^1(x_s) + f^2(y_s,\xi_s) + {\pi'_s}^T x_s \right) = \theta(\pi) + \sum_s p_s (\pi'_s - \pi_s)^T x_s.
 \]
@@ -225,8 +225,6 @@ For every $\pi'$ such that $\sum_s p_s \pi'_s = 0$,
 A {\blue supergradient} of the concave function $\theta$ at $\pi$ is a vector $g$ such that $\theta(\pi') \leq \theta(\pi) + \langle g, \pi' - \pi \rangle$ for all $\pi'$: the affine function it defines lies above $\theta$ and touches it at $\pi$, as a subgradient defines one below a convex function.
 \item
 With the inner product $\langle \pi, \pi' \rangle_p = \sum_s p_s \pi_s^T \pi'_s$, weighted by the probabilities as the Lagrangian is, the lemma reads $\theta(\pi') \leq \theta(\pi) + \langle r, \pi' - \pi \rangle_p$: the residuals $r$ form a {\red supergradient} of $\theta$ at $\pi$. With the usual inner product, the supergradient is $(p_s r_s)_s$.
-\item
-Interpretation: moving the prices along $r$ taxes the scenarios whose decision exceeds the mean, and subsidizes the others. This is the update of dual ascent (next slide).
 \item
 If each scenario problem has a unique solution in $x_s$ and a bounded feasible set, $\theta$ is differentiable at $\pi$ and $r$ is its gradient (Danskin's theorem). Otherwise, different solutions give different supergradients.
 \item
@@ -253,6 +251,55 @@ Choose a step $\alpha^{\nu} > 0$, set $\pi_s^{\nu+1} = \pi_s^{\nu} + \alpha^{\nu
 \end{algo}
 
 The step: a maximizer of $\theta(\pi^{\nu} + \alpha r^{\nu})$ over $\alpha \geq 0$, or a diminishing sequence. As $\sum_s p_s r_s^{\nu} = 0$, the update keeps $\sum_s p_s \pi_s^{\nu} = 0$.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Dual ascent: the update as a penalty}
+\small
+
+Write $\varphi_s(x_s, y_s) = f^1(x_s) + f^2(y_s,\xi_s) + (\pi_s^{\nu})^T x_s$, the objective of scenario $s$ at iteration $\nu$. After Step 3, the objective at iteration $\nu+1$ is
+\[
+\varphi_s(x_s, y_s) + \alpha^{\nu} (r_s^{\nu})^T x_s .
+\]
+\begin{itemize}
+\item
+{\it A linear penalty.} Each unit of $x_{s,j}$ costs $\alpha^{\nu} r_{s,j}^{\nu}$ more: more expensive if $x_{s,j}^{\nu} > \bar{x}_j^{\nu}$, cheaper if $x_{s,j}^{\nu} < \bar{x}_j^{\nu}$. The step must be positive: with $\alpha^\nu < 0$, the deviations would be rewarded.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Dual ascent: the penalty seen from the mean}
+
+The mean $\bar{x}^{\nu}$ is the nonanticipative candidate. How does the objective of scenario $s$ at iteration $\nu+1$ compare $x_s^{\nu}$ with it?
+\begin{itemize}
+\item
+Up to a constant, the extra term measures the deviation from the mean:
+\[
+\alpha^{\nu} (r_s^{\nu})^T x_s = \alpha^{\nu} (r_s^{\nu})^T (x_s - \bar{x}^{\nu}) + \alpha^{\nu} (r_s^{\nu})^T \bar{x}^{\nu}.
+\]
+The first term is zero at $\bar{x}^{\nu}$, positive on the side of $x_s^{\nu}$, negative beyond the mean.
+\item
+At $x_s = x_s^{\nu}$, it is $\alpha^{\nu} (r_s^{\nu})^T (x_s^{\nu} - \bar{x}^{\nu}) = \alpha^{\nu} \| r_s^{\nu} \|^2$, positive unless the scenario already agrees with the mean.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Dual ascent: effect on the next solution}
+
+\begin{itemize}
+\item
+$(x_s^{\nu}, y_s^{\nu})$ minimizes $\varphi_s$, and $(x_s^{\nu+1}, y_s^{\nu+1})$ minimizes $\varphi_s + \alpha^{\nu} (r_s^{\nu})^T x_s$, over the same $\cX_s$:
+\begin{align*}
+\varphi_s(x_s^{\nu}, y_s^{\nu}) & \leq \varphi_s(x_s^{\nu+1}, y_s^{\nu+1}), \\
+\varphi_s(x_s^{\nu+1}, y_s^{\nu+1}) + \alpha^{\nu} (r_s^{\nu})^T x_s^{\nu+1} & \leq \varphi_s(x_s^{\nu}, y_s^{\nu}) + \alpha^{\nu} (r_s^{\nu})^T x_s^{\nu}.
+\end{align*}
+Adding them, and dividing by $\alpha^{\nu} > 0$: $(r_s^{\nu})^T x_s^{\nu+1} \leq (r_s^{\nu})^T x_s^{\nu}$. The new decision does not move further in the direction of its deviation.
+\item
+{\it Limit.} The penalty is linear: it does not grow with the distance to the mean. A small step may leave $x_s$ unchanged, a large one may send it past the mean, as linear programs jump from vertex to vertex. The augmented Lagrangian adds a penalty on the distance itself.
+\end{itemize}
 
 \end{frame}
 
