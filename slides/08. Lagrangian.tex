@@ -192,17 +192,28 @@ The residuals $r_s = x_s - \bar{x}$ of the scenario solutions give a supergradie
 \begin{frame}
 \frametitle{The residuals as a supergradient}
 
-A {\blue supergradient} of the concave function $\theta$ at $\pi$ is a vector $g$ such that $\theta(\pi') \leq \theta(\pi) + \langle g, \pi' - \pi \rangle$ for all $\pi'$: the affine function it defines lies above $\theta$, as a subgradient defines one below a convex function.
+Let $(x_s, y_s)$, $s = 1,\ldots,S$, solve the scenario problems at $\pi$, with $\bar{x} = \sum_k p_k x_k$ and the {\blue residuals} $r_s = x_s - \bar{x}$.
 
-\mbox{}
+\begin{lemma}
+For every $\pi'$ such that $\sum_s p_s \pi'_s = 0$,
+\[
+\theta(\pi') \leq \theta(\pi) + \textstyle\sum_s p_s (\pi'_s - \pi_s)^T r_s.
+\]
+\end{lemma}
 
-Let $(x_s, y_s)$, $s = 1,\ldots,S$, solve the scenario problems at $\pi$, and $\bar{x} = \sum_k p_k x_k$. Let $\pi'$ satisfy $\sum_s p_s \pi'_s = 0$. The scenario problems at $\pi'$ have the same feasible sets $\cX_s$, so the points $(x_s, y_s)$ bound their minima:
-\begin{align*}
-\theta(\pi') &\leq \sum_{s=1}^S p_s \left( f^1(x_s) + f^2(y_s,\xi_s) + {\pi'_s}^T x_s \right)
-= \theta(\pi) + \sum_{s=1}^S p_s (\pi'_s - \pi_s)^T x_s \\
-&= \theta(\pi) + \sum_{s=1}^S p_s (\pi'_s - \pi_s)^T (x_s - \bar{x}),
-\end{align*}
-the last equality because $\sum_s p_s (\pi'_s - \pi_s) = 0$.
+{\small
+\begin{enumerate}
+\item
+{\it Optimality at $\pi$}: $\theta(\pi) = \sum_s p_s \left( f^1(x_s) + f^2(y_s,\xi_s) + \pi_s^T x_s \right)$.
+\item
+{\it Feasibility at $\pi'$}: the prices do not change $\cX_s$, so $(x_s, y_s)$ is feasible for the scenario problem at $\pi'$, whose minimum is at most its value there. With 1,
+\[
+\theta(\pi') \leq \textstyle\sum_s p_s \left( f^1(x_s) + f^2(y_s,\xi_s) + {\pi'_s}^T x_s \right) = \theta(\pi) + \sum_s p_s (\pi'_s - \pi_s)^T x_s.
+\]
+\item
+{\it Centering}: $\pi$ and $\pi'$ both satisfy $\sum_s p_s \pi_s = 0$, so $\sum_s p_s (\pi'_s - \pi_s)^T \bar{x} = 0$; subtracting it replaces $x_s$ by $r_s$.
+\end{enumerate}
+}
 
 \end{frame}
 
@@ -211,7 +222,11 @@ the last equality because $\sum_s p_s (\pi'_s - \pi_s) = 0$.
 
 \begin{itemize}
 \item
-With the inner product $\langle \pi, \pi' \rangle_p = \sum_s p_s \pi_s^T \pi'_s$, weighted by the probabilities as the Lagrangian is, this reads $\theta(\pi') \leq \theta(\pi) + \langle r, \pi' - \pi \rangle_p$: the residuals $r_s = x_s - \bar{x}$ form a supergradient. With the usual inner product, the supergradient is $(p_s r_s)_s$.
+A {\blue supergradient} of the concave function $\theta$ at $\pi$ is a vector $g$ such that $\theta(\pi') \leq \theta(\pi) + \langle g, \pi' - \pi \rangle$ for all $\pi'$: the affine function it defines lies above $\theta$ and touches it at $\pi$, as a subgradient defines one below a convex function.
+\item
+With the inner product $\langle \pi, \pi' \rangle_p = \sum_s p_s \pi_s^T \pi'_s$, weighted by the probabilities as the Lagrangian is, the lemma reads $\theta(\pi') \leq \theta(\pi) + \langle r, \pi' - \pi \rangle_p$: the residuals $r$ form a {\red supergradient} of $\theta$ at $\pi$. With the usual inner product, the supergradient is $(p_s r_s)_s$.
+\item
+Interpretation: moving the prices along $r$ taxes the scenarios whose decision exceeds the mean, and subsidizes the others. This is the update of dual ascent (next slide).
 \item
 If each scenario problem has a unique solution in $x_s$ and a bounded feasible set, $\theta$ is differentiable at $\pi$ and $r$ is its gradient (Danskin's theorem). Otherwise, different solutions give different supergradients.
 \item
@@ -526,6 +541,10 @@ The \verb|StochasticPrograms.jl| package (Julia) proposes an implementation of t
 \item
 The \verb|mpi-sppy| package (Python, built on Pyomo) implements progressive hedging for two-stage and multistage problems, in parallel with MPI.
 \end{itemize}
+
+\mbox{}
+
+Step-by-step notebook, two-stage and multistage: \texttt{code/progressive\_hedging.ipynb}.
 
 \end{frame}
 
