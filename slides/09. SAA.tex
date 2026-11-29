@@ -507,6 +507,87 @@ and $g$ is continuous: $g(\bar{z}) \leq g^*$, so $\bar{z} \in Z^*$, a contradict
 \end{frame}
 
 \begin{frame}
+\frametitle{Global minimizers, local minimizers, critical points}
+\small
+
+\begin{columns}[c]
+\begin{column}{0.56\textwidth}
+A point $z^* \in S$ is
+\begin{itemize}
+\item
+a {\red global minimizer} of $g$ over $S$ if
+\[
+g(z^*) \leq g(z) \quad \forall\, z \in S;
+\]
+\item
+a {\blue local minimizer} if the inequality holds in a neighbourhood of $z^*$ only:
+\[
+\exists\, \delta > 0 \text{ s.t. } g(z^*) \leq g(z) \quad \forall\, z \in S \cap B(z^*, \delta);
+\]
+\item
+a {\it first-order critical point} if it satisfies the first-order necessary conditions for a local minimizer: $\nabla g(z^*) = 0$ if $z^*$ is in the interior of $S$.
+\end{itemize}
+\end{column}
+\begin{column}{0.42\textwidth}
+\centering
+\begin{tikzpicture}[x=0.8cm, y=1.1cm, >=latex]
+  \draw[->] (-0.2,0) -- (6.7,0) node[below] {\scriptsize $z$};
+  \draw[very thick] (0,0) -- (6.2,0);
+  \node[below] at (3.1,-0.05) {\scriptsize $S$};
+  \draw[thick]
+    (0,3.0) .. controls (0.5,1.6) and (0.8,1.6) .. (1.2,1.6)
+            .. controls (1.7,1.6) and (1.9,2.5) .. (2.4,2.5)
+            .. controls (2.9,2.5) and (3.1,1.85) .. (3.6,1.85)
+            .. controls (4.1,1.85) and (4.4,0.9) .. (5.0,0.9)
+            .. controls (5.5,0.9) and (5.8,1.5) .. (6.2,2.5);
+  \node[right] at (6.2,2.5) {\scriptsize $g$};
+  \fill[blue] (1.2,1.6) circle (2pt);
+  \node[below, blue, align=center] at (1.2,1.55) {\scriptsize local\\[-3pt]\scriptsize minimizer};
+  \fill (2.4,2.5) circle (2pt);
+  \node[above, align=center] at (2.4,2.5) {\scriptsize local\\[-3pt]\scriptsize maximizer};
+  \fill (3.6,1.85) circle (2pt);
+  \node[above right] at (3.5,1.85) {\scriptsize inflection};
+  \fill[red] (5.0,0.9) circle (2pt);
+  \node[below, red, align=center] at (5.0,0.85) {\scriptsize global\\[-3pt]\scriptsize minimizer};
+\end{tikzpicture}
+
+{\footnotesize The four marked points are first-order critical.}
+\end{column}
+\end{columns}
+
+\medskip
+
+Global minimizer $\Rightarrow$ local minimizer $\Rightarrow$ first-order critical point. No converse holds in general; all three notions coincide when $g$ and $S$ are convex.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Beyond global minimizers}
+
+The consistency theorem concerns $Z^*_N$ and $Z^*$: {\red global} minimizers of the SAA and of the true problem.
+
+\medskip
+
+When the SAA is not convex, an optimization algorithm does not deliver a global minimizer.
+It guarantees a first-order critical point, and usually stops at a local minimizer; the consistency theorem then says nothing about the computed $z_N^*$.
+
+\medskip
+
+The rest of the theory follows what the algorithm delivers:
+\begin{itemize}
+\item
+{\blue first-order convergence}: if the $z_N^*$ are first-order critical points of the SAA problems, their limit points are first-order critical for the true problem;
+\item
+{\blue second-order convergence}: if the $z_N^*$ are local minimizers of the SAA problems, conditions under which a limit point is a local minimizer of the true problem.
+\end{itemize}
+
+\medskip
+
+The second question is harder: a first-order critical point can be a local maximizer or an inflection point, and second-order conditions, which involve the curvature of $g$, are needed to recognize the local minimizers among the critical points.
+
+\end{frame}
+
+\begin{frame}
 \frametitle{Derivatives}
 
 Our interest in the first-order conditions leads us to introduce an additional assumption on the gradient.
@@ -1092,7 +1173,7 @@ Then $D(S_N^*, S^*) \rightarrow 0$ almost surely, $S^*$ and $S_N^*$ being here t
 \begin{frame}
 \frametitle{Second-order convergence}
 
-If we strengthen our assumptions, we can also show that, almost surely, there exist limit points in $\mathcal{Z}\left(\lbrace z^*_N(\overline{\bsxi})\rbrace\right)$ that are local minimizers.
+If we strengthen our assumptions, we can also show that, almost surely, there exist limit points in $\mathcal{Z}\left(\lbrace z^*_N(\overline{\bsxi})\rbrace\right)$ that are local minimizers of the true problem, and not only first-order critical points.
 
 \mbox{}
 
@@ -1104,6 +1185,48 @@ B \left( z_N^*(\overline{\xi}), \delta_N(\overline{\xi}) \right) \cap
 S,\ \hat{g}_N \left( z_N^*(\overline{\xi}) \right) \leq \hat{g}_N(z).
 \]
 %where $B(x,d)$ is an open ball centered at $x$ and with radius $d$.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Strict and isolated local minimizers}
+\small
+
+Two refinements of the notion of local minimizer are used below. A local minimizer $z^*$ of $g$ over $S$ is
+\begin{itemize}
+\item
+{\red strict} if it is the only point where the local minimum is attained:
+\[
+\exists\, \delta > 0 \text{ s.t. } g(z^*) < g(z) \quad \forall\, z \in S \cap B(z^*, \delta),\ z \ne z^*;
+\]
+\item
+{\blue isolated} if it is the only local minimizer in a neighbourhood: $\exists\, \delta > 0$ such that $S \cap B(z^*, \delta)$ contains no other local minimizer.
+\end{itemize}
+
+\begin{columns}[c]
+\begin{column}{0.5\textwidth}
+Isolated $\Rightarrow$ strict, but not conversely:
+\[
+g(z) = z^2 \left( 2 + \sin \frac{1}{z} \right), \quad g(0) = 0,
+\]
+lies between $z^2$ and $3z^2$, so $0$ is a strict (and global) minimizer; yet $g$ has local minimizers arbitrarily close to $0$.
+\end{column}
+\begin{column}{0.48\textwidth}
+\centering
+\begin{tikzpicture}[x=21cm, y=62cm, >=latex]
+  \draw[->] (-0.135,0) -- (0.14,0) node[below] {\scriptsize $z$};
+  \draw[->] (0,-0.002) -- (0,0.042);
+  \draw[gray, dashed] plot[domain=-0.115:0.115, samples=60] (\x, {\x*\x});
+  \draw[gray, dashed] plot[domain=-0.115:0.115, samples=60] (\x, {3*\x*\x});
+  \draw[thick, blue] plot[domain=0.008:0.115, samples=500] (\x, {\x*\x*(2+sin(deg(1/\x)))});
+  \draw[thick, blue] plot[domain=-0.115:-0.008, samples=500] (\x, {\x*\x*(2+sin(deg(1/\x)))});
+  \fill[red] (0,0) circle (1.5pt);
+  \node[below left] at (0,0) {\scriptsize $0$};
+  \node[gray, right] at (0.115,0.0397) {\scriptsize $3z^2$};
+  \node[gray, right] at (0.115,0.0132) {\scriptsize $z^2$};
+\end{tikzpicture}
+\end{column}
+\end{columns}
 
 \end{frame}
 
@@ -1339,21 +1462,21 @@ the LICQ holds at $z^*_{\ell}( \overline{\xi} )$, for $\ell$ large enough,
 \item
 $( z^*, \lambda^* )$ satisfies the second-order necessary condition for the true program:
 \[
-w^T \nabla_{zz}^2 \mathcal{L} ( z^*, \lambda^* ) w \geq 0,\
-\text{for all }w \in \text{Null}\left[\nabla_z c_j (z^* )^T \right]_{j
+w^T \nabla_{zz}^2 \mathcal{L} ( z^*, \lambda^* ) w \geq 0
+\quad \text{for all }w \in \text{Null}\left[\nabla_z c_j (z^* )^T \right]_{j
   \in \mathcal{A} ( z^*)}.
 \]
 \end{enumerate}
 \noindent
 If moreover $\exists$ some constant $\alpha_{\overline{\xi}} > 0$ such that, $\forall\ \ell$ large enough,
-\begin{multline*}
+\[
 w^T \nabla_{zz}^2 L_{\ell} \left(z^*_{\ell}(\overline{\xi}),
-\lambda^*_{\ell}(\overline{\xi}) \right) w > \alpha_{\overline{\xi}},
-\\\text{for all }w \in
+\lambda^*_{\ell}(\overline{\xi}) \right) w > \alpha_{\overline{\xi}}
+\quad \text{for all }w \in
 \text{Null}\left[\nabla_z \hat{c}_j(z^*_{\ell} \left( \overline{\xi})
-  \right)^T \right]_{j \in \mathcal{A} (z^*_{\ell}(\overline{\xi})) },
+  \right)^T \right]_{j \in \mathcal{A} (z^*_{\ell}(\overline{\xi})) },\ 
  \|w\|=1,
-\end{multline*}
+\]
 then $( z^*, \lambda^* )$ almost surely satisfies the sufficient conditions for the true problem.
 \end{theo}
 \end{small}
@@ -1365,13 +1488,13 @@ then $( z^*, \lambda^* )$ almost surely satisfies the sufficient conditions for 
 
 \begin{theo}[Second-order convergence (cont'd)]
 In other words
-\begin{multline*}
-\text{(iii)}\ w^T \nabla_{zz}^2 \mathcal{L} ( z^*, \lambda^* )
-w > 0,\\ \text{for all }w \in
+\[
+\text{(iii)}\quad w^T \nabla_{zz}^2 \mathcal{L} ( z^*, \lambda^* )
+w > 0 \quad \text{for all }w \in
 \text{Null} \left[ \nabla_z c_j ( z^* )^T
-  \right]_{j \in \mathcal{A} ( z^* )},
+  \right]_{j \in \mathcal{A} ( z^* )},\ 
 \|w\|=1.
-\end{multline*}
+\]
 These are the sufficient second-order conditions: $z^*$ is a strict local minimizer of the true problem, and even an isolated one, since the LICQ holds (Robinson, 1982).
 \end{theo}
 
@@ -1403,14 +1526,14 @@ If $z^* \in\mathcal{Z} \left(\lbrace z^*_N(\overline{\xi})\rbrace\right)
 \small
 
 The non-degeneracy assumption
-\begin{multline*}
+\[
 w^T \nabla_{zz}^2 L_{\ell} \left(z^*_{\ell}(\overline{\xi}),
-\lambda^*_{\ell}(\overline{\xi}) \right) w > \alpha_{\overline{\xi}}, \\
-\text{for all }w \in
+\lambda^*_{\ell}(\overline{\xi}) \right) w > \alpha_{\overline{\xi}}
+\quad \text{for all }w \in
 \text{Null}\left[\nabla_z \hat{c}_j(z^*_{\ell} \left( \overline{\xi})
-  \right)^T \right]_{j \in \mathcal{A} (z^*_{\ell}(\overline{\xi})) },
+  \right)^T \right]_{j \in \mathcal{A} (z^*_{\ell}(\overline{\xi})) },\ 
  \|w\|=1,
-\end{multline*}
+\]
 can also be replaced by requiring that the Jacobian of the equations of the KKT conditions of the original program,
 \begin{align*}
 \nabla_z \mathcal{L}(z, \lambda) & = 0,\\
@@ -1498,19 +1621,18 @@ The upper bound $\EE[g(z_N^*)]$ enjoys no such guarantee in general.
 \frametitle{Out-of-sample validation}
 \small
 
-In practice $g$ is unknown: both bounds are {\blue estimated}, with confidence intervals given by the central limit theorem (probability background notes).
+In practice $g$ is unknown: both bounds are {\blue estimated}, with confidence intervals of level $1 - \alpha$ given by the central limit theorem (background notes), where $q_\alpha := \Phi^{-1}(1 - \alpha/2)$ is a quantile of the $N(0,1)$ distribution, of cdf $\Phi$.
 
 \begin{itemize}
 \item
-{\blue Upper bound.} Given a candidate $\hat{z}$, draw a new sample $\xi'_1, \ldots, \xi'_M$, independent of the one that produced $\hat{z}$:
+{\blue Upper bound.} Given a candidate $\hat{z}$, draw a new sample $\xi'_1, \ldots, \xi'_M$, independent of the one that produced $\hat{z}$; with $s_U^2$ the sample variance of the $G(\hat{z}, \xi'_i)$,
 \[
-U_M := \frac{1}{M} \sum_{i=1}^M G(\hat{z}, \xi'_i), \quad \EE[U_M \mid \hat{z}] = g(\hat{z}) \geq g^*, \quad U_M \pm 1.96\, \frac{s_U}{\sqrt{M}},
+U_M := \frac{1}{M} \sum_{i=1}^M G(\hat{z}, \xi'_i), \quad \EE[U_M \mid \hat{z}] = g(\hat{z}) \geq g^*, \quad U_M \pm q_\alpha \frac{s_U}{\sqrt{M}}.
 \]
-with $s_U^2$ the sample variance of the $G(\hat{z}, \xi'_i)$.
 \item
 {\blue Lower bound.} Solve $J$ SAA problems on independent samples of size $N$, with optimal values $v_N^{(1)}, \ldots, v_N^{(J)}$, of sample variance $s_L^2$:
 \[
-L_J := \frac{1}{J} \sum_{j=1}^J v_N^{(j)}, \quad \EE[L_J] = \EE[v_N] \leq g^*, \quad L_J \pm 1.96\, \frac{s_L}{\sqrt{J}}.
+L_J := \frac{1}{J} \sum_{j=1}^J v_N^{(j)}, \quad \EE[L_J] = \EE[v_N] \leq g^*, \quad L_J \pm q_\alpha \frac{s_L}{\sqrt{J}}.
 \]
 \end{itemize}
 
