@@ -5,6 +5,7 @@
 \usepackage[utf8]{inputenc}
 \usetheme{Singapore}
 \usepackage{xcolor}
+\usepackage{tikz}
 \setbeamertemplate{footline}[frame number]
 
 \newtheorem{defi}{Definition}
@@ -123,22 +124,11 @@ As $S$ is a compact set, the sequence of SAA solutions has a non-empty set of li
 \end{frame}
 
 \begin{frame}
-\frametitle{Formalization}
-
-%As the set of limit points depends on the realizations sequence $\overline{\xi}$, we introduce an adapted probability space over which we can define random variables whose realization are such (infinite) sequences
-
-%\mbox{}
-
-Consider the stochastic process
-\[
-\overline{\bsxi} = \lbrace \bsxi_i \rbrace_{i = 1}^{\infty},
-\]
-later called the {\it sampling process}, where the random vectors $\bsxi_i$, $i = 1,2,\ldots$, are assumed to be independent and identically distributed (i.i.d.).
-
-\end{frame}
-
-\begin{frame}
 \frametitle{Probability space of infinite dimension}
+
+Consider the stochastic process $\overline{\bsxi} = \lbrace \bsxi_i \rbrace_{i = 1}^{\infty}$, later called the {\blue sampling process}, where the random vectors $\bsxi_i$, $i = 1,2,\ldots$, are independent and identically distributed (i.i.d.).
+
+\mbox{}
 
 From the i.i.d. property and the Kolmogorov consistency theorem (see for instance Parthasarathy, {\sl Probability Measures on Metric   Spaces}, Academic Press, 1967, Chapter~V, Theorem 5.1), we can build the probability space of infinite dimension
 \[
@@ -303,18 +293,18 @@ $D(Z^*, Z^*_N)$ need not vanish: the SAA may single out part of $Z^*$ only (see 
 \begin{frame}
 \frametitle{Consistency: proof}
 
-Let $\delta_N := \sup_{z \in S} | \hat{g}_N(z) - g(z) |$; by the ULLN, $\delta_N \rightarrow 0$ a.s. Also, $g$ and $\hat{g}_N$ are continuous on the compact $S$, so $Z^*$ and $Z^*_N$ are non-empty.
+Let $\Delta_N := \sup_{z \in S} | \hat{g}_N(z) - g(z) |$; by the ULLN, $\Delta_N \rightarrow 0$ a.s. Also, $g$ and $\hat{g}_N$ are continuous on the compact $S$, so $Z^*$ and $Z^*_N$ are non-empty.
 
 \mbox{}
 
-{\blue Value.} For every $z \in S$, $g(z) - \delta_N \leq \hat{g}_N(z) \leq g(z) + \delta_N$. Minimizing over $S$,
+{\blue Value.} For every $z \in S$, $g(z) - \Delta_N \leq \hat{g}_N(z) \leq g(z) + \Delta_N$. Minimizing over $S$,
 \[
-g^* - \delta_N \leq v_N \leq g^* + \delta_N.
+g^* - \Delta_N \leq v_N \leq g^* + \Delta_N.
 \]
 
-{\blue Solutions.} Let $z_N \in Z^*_N$. If $D(Z^*_N, Z^*) \not\rightarrow 0$, compactness of $S$ yields a limit point $\bar{z}$ of $\lbrace z_N \rbrace$ at positive distance from the closed set $Z^*$. But along the corresponding subsequence,
+{\blue Solutions.} Let $z_N \in Z^*_N$ be a point of the compact set $Z^*_N$ farthest from $Z^*$: $d(z_N, Z^*) = D(Z^*_N, Z^*)$. If $D(Z^*_N, Z^*) \not\rightarrow 0$, compactness of $S$ yields a limit point $\bar{z}$ of $\lbrace z_N \rbrace$ at positive distance from the closed set $Z^*$. But along the corresponding subsequence,
 \[
-g(z_N) \leq \hat{g}_N(z_N) + \delta_N = v_N + \delta_N \rightarrow g^*,
+g(z_N) \leq \hat{g}_N(z_N) + \Delta_N = v_N + \Delta_N \rightarrow g^*,
 \]
 and $g$ is continuous: $g(\bar{z}) \leq g^*$, so $\bar{z} \in Z^*$, a contradiction.
 
@@ -336,7 +326,7 @@ Each gradient component $\frac{\partial}{\partial [z]_l} G(z, \xi)$ ($l = 1,\ldo
 	With \textbf{A.1} and \textbf{A.2}, \textbf{A.3} implies that $g$ is continuously differentiable on $S$, and
 	$\nabla_z g(z) = \EE_P\left[ \nabla_z G(z, \bsxi) \right]$.
 	\item
-	Thus, for every {\it fixed} $z \in S$, $\EE_P [\nabla \hat{g}_N(z)] = \nabla g(z)$ (\textcolor{red}{unbiased estimator}).
+	Thus, for every {\it fixed} $z \in S$, $\EE [\nabla \hat{g}_N(z)] = \nabla g(z)$ (\textcolor{red}{unbiased estimator}).
 	\item
 	Not at $z = z_N^*$, which depends on the sample: there, the estimator is biased in general.
 \end{itemize}
@@ -371,7 +361,7 @@ A {\red convex cone} is a cone closed under convex combinations, i.e. iff $\alph
 
 \mbox{}
 
-{\footnotesize Not to be confused with a {\red pointed} cone, one containing no line, $C \cap -C = \lbrace 0 \rbrace$ --- the property giving a polyhedron its extreme points, and the sense the background notes use.}
+{\footnotesize Some authors call {\it pointed} a cone that contains its apex. In the background notes, {\red pointed} means containing no line, $C \cap -C = \lbrace 0 \rbrace$ for a cone: the property that gives a polyhedron its extreme points.}
 
 \end{frame}
 
@@ -391,9 +381,74 @@ The {\red normal cone $\mathcal{N}_{X}(x)$} is its {\red polar cone} (background
 
 {\footnotesize The definition above is that of the {\red Clarke} tangent cone; the Bouligand one requires only that {\it some} such sequences exist. The two coincide when $X$ is convex, which is the only case used below.}
 
-\mbox{}
+\end{frame}
 
-In the convex case, both cones take an explicit form.
+\begin{frame}
+\frametitle{Tangent cone, normal cone: illustration}
+
+$T_X(x)$ gathers the directions along which one can leave $x$ while staying in $X$, and their limits; $\mathcal{N}_X(x)$ gathers the vectors that make an angle of at least $90^{\circ}$ with all of them.
+
+\begin{center}
+\begin{tikzpicture}[x=0.76cm,y=0.76cm,>=latex,font=\footnotesize]
+  % X: a disc of centre (1.7,0) and radius 1, with the two tangents from the origin (half-angle 36.03 degrees)
+  \def\setX{(0,0) -- (36.03:1.3748) arc (126.03:-126.03:1) -- cycle}
+  % ---------------- (a) interior point
+  \begin{scope}
+    \clip (-1.7,-1.8) rectangle (4.0,1.8);
+    \fill[blue!8] (-1.7,-1.8) rectangle (4.0,1.8);
+    \fill[blue!30] \setX;
+    \draw[blue,line width=0.8pt] \setX;
+    \foreach \a in {0,45,...,315} \draw[->,blue!60!black] (1.6,0) -- ++(\a:0.6);
+    \fill (1.6,0) circle (2pt);
+  \end{scope}
+  \node[inner sep=1pt] at (2.35,0.3) {$x$};
+  \node[blue!60!black] at (-0.5,1.35) {$T_X(x)$};
+  \node[blue!50!black] at (2.1,-0.72) {$X$};
+  \node[align=center,font=\scriptsize,anchor=north] at (1.15,-2.0)
+    {(a) interior point:\\every direction is tangent,\\$T_X(x) = \rit^n$, $\mathcal{N}_X(x) = \lbrace 0 \rbrace$};
+  % ---------------- (b) smooth boundary point
+  \begin{scope}[xshift=4.65cm]
+    \begin{scope}
+      \clip (-1.7,-1.8) rectangle (4.0,1.8);
+      \fill[blue!8] (-1.7,-1.8) rectangle (2.7,1.8);
+      \fill[blue!30] \setX;
+      \draw[blue,line width=0.8pt] \setX;
+      \draw[blue!60!black,dashed] (2.7,-1.8) -- (2.7,1.8);
+      \draw[->,red,line width=1.2pt] (2.7,0) -- (3.9,0);
+      \fill (2.7,0) circle (2pt);
+    \end{scope}
+    \node[inner sep=1pt] at (2.42,-0.3) {$x$};
+    \node[blue!60!black] at (-0.5,1.35) {$T_X(x)$};
+    \node[blue!50!black] at (1.7,-0.5) {$X$};
+    \node[red] at (3.55,0.45) {$\mathcal{N}_X(x)$};
+    \node[align=center,font=\scriptsize,anchor=north] at (1.15,-2.0)
+      {(b) smooth boundary point:\\$T_X(x)$ is a half-space,\\$\mathcal{N}_X(x)$ the outward normal ray};
+  \end{scope}
+  % ---------------- (c) corner
+  \begin{scope}[xshift=9.3cm]
+    \begin{scope}
+      \clip (-1.7,-1.8) rectangle (4.0,1.8);
+      \fill[blue!8] (0,0) -- (36.03:6) -- (-36.03:6) -- cycle;
+      \draw[blue!60!black,dashed] (36.03:6) -- (0,0) -- (-36.03:6);
+      \fill[red!25] (0,0) -- (126.03:1.6) arc (126.03:233.97:1.6) -- cycle;
+      \draw[red,line width=0.9pt] (126.03:1.6) -- (0,0) -- (233.97:1.6);
+      \fill[blue!30] \setX;
+      \draw[blue,line width=0.8pt] \setX;
+      \draw[gray!60!black,line width=0.4pt] (36.03:0.24) -- ++(126.03:0.24) -- (126.03:0.24);
+      \draw[gray!60!black,line width=0.4pt] (-36.03:0.24) -- ++(-126.03:0.24) -- (-126.03:0.24);
+      \fill (0,0) circle (2pt);
+    \end{scope}
+    \node[inner sep=1pt] at (0.42,0) {$x$};
+    \node[blue!60!black] at (3.05,1.35) {$T_X(x)$};
+    \node[blue!50!black] at (1.9,0) {$X$};
+    \node[red] at (-0.85,0) {$\mathcal{N}_X(x)$};
+    \node[align=center,font=\scriptsize,anchor=north] at (1.15,-2.0)
+      {(c) corner: $T_X(x)$ is the cone\\spanned by $X - x$, $\mathcal{N}_X(x)$ its polar;\\their sides are orthogonal};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+
+{\footnotesize A convex set $X$ at three of its points; both cones are drawn translated to $x$. The sharper the corner of $X$, the narrower $T_X(x)$ and the wider $\mathcal{N}_X(x)$.}
 
 \end{frame}
 
@@ -413,6 +468,64 @@ $\nabla_x f(x^*)^T (x-x^*) \geq 0$, $\forall x \in X$.
 \mbox{}
 
 If $f$ is convex (i.e. we are in the convex programming framework), the condition is also sufficient.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{First-order condition: illustration}
+
+For $f(x) = \frac{1}{2} \| x - c \|^2$, the level curves are circles centred at $c$, and $-\nabla_x f(x) = c - x$ points to $c$.
+
+\begin{center}
+\begin{tikzpicture}[x=0.92cm,y=0.92cm,>=latex,font=\footnotesize]
+  \def\setX{(0,0) -- (36.03:1.3748) arc (126.03:-126.03:1) -- cycle}
+  % ---------------- (a) critical point
+  \begin{scope}
+    \begin{scope}
+      \clip (-2.6,-1.75) rectangle (3.0,1.75);
+      \fill[red!25] (0,0) -- (126.03:1.9) arc (126.03:233.97:1.9) -- cycle;
+      \draw[red,line width=0.9pt] (126.03:1.9) -- (0,0) -- (233.97:1.9);
+      \fill[blue!30] \setX;
+      \draw[blue,line width=0.8pt] \setX;
+      \foreach \r in {0.7,1.3928,2.1} \draw[gray,dashed] (-1.3,0.5) circle (\r);
+      \draw[->,green!45!black,line width=1.2pt] (0,0) -- (-1.21,0.465);
+      \fill (0,0) circle (2pt);
+      \fill[gray!70!black] (-1.3,0.5) circle (1.6pt);
+    \end{scope}
+    \node[inner sep=1pt] at (0.45,0) {$x^*$};
+    \node[gray!70!black,inner sep=1pt] at (-1.52,0.62) {$c$};
+    \node[blue!50!black] at (1.9,0) {$X$};
+    \node[red] at (-1.1,-0.45) {$\mathcal{N}_X(x^*)$};
+    \node[green!45!black,fill=white,fill opacity=0.8,text opacity=1,inner sep=1.5pt] at (0.25,1.15) {$-\nabla_x f(x^*)$};
+    \node[align=center,font=\scriptsize] at (0.2,-2.45)
+      {(a) $-\nabla_x f(x^*) \in \mathcal{N}_X(x^*)$: no tangent direction\\is a descent direction, $x^*$ is critical};
+  \end{scope}
+  % ---------------- (b) non-critical point
+  \begin{scope}[xshift=7.0cm]
+    \begin{scope}
+      \clip (-2.6,-1.75) rectangle (3.0,1.75);
+      \fill[blue!30] \setX;
+      \draw[blue,line width=0.8pt] \setX;
+      \foreach \r in {0.7,1.3928,1.9472} \draw[gray,dashed] (-1.3,0.5) circle (\r);
+      \draw[->,red,line width=1.2pt] (0.647,0.4706) -- ++(126.03:1.5);
+      \draw[->,green!45!black,line width=1.2pt] (0.647,0.4706) -- (-1.2,0.4985);
+      \draw[->,blue!70!black,line width=1.2pt] (0.647,0.4706) -- ++(216.03:0.62);
+      \fill (0.647,0.4706) circle (2pt);
+      \fill[gray!70!black] (-1.3,0.5) circle (1.6pt);
+    \end{scope}
+    \node[inner sep=1pt] at (0.82,0.26) {$x$};
+    \node[gray!70!black,inner sep=1pt] at (-1.52,0.62) {$c$};
+    \node[blue!50!black] at (1.9,0) {$X$};
+    \node[red,fill=white,fill opacity=0.8,text opacity=1,inner sep=1.5pt] at (0.95,1.3) {$\mathcal{N}_X(x)$};
+    \node[green!45!black,fill=white,fill opacity=0.8,text opacity=1,inner sep=1.5pt] at (-0.6,0.85) {$-\nabla_x f(x)$};
+    \node[blue!70!black,fill=white,fill opacity=0.8,text opacity=1,inner sep=1.5pt] at (-0.1,0.02) {$w$};
+    \node[align=center,font=\scriptsize] at (0.2,-2.45)
+      {(b) $-\nabla_x f(x) \notin \mathcal{N}_X(x)$: the tangent direction $w$\\has $\nabla_x f(x)^T w < 0$, $f$ decreases along it};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+
+{\footnotesize Here the critical point $x^*$ is the point of $X$ closest to $c$, its projection: the level curve through $x^*$ touches $X$ at $x^*$ only.}
 
 \end{frame}
 
@@ -490,7 +603,7 @@ Then $D(S^*_N, S^*) \rightarrow 0$ almost surely as $N \rightarrow \infty$.
 
 \begin{itemize}
 	\item 
-Thus, when $S$ is convex, we can rewrite the first-order criticality conditions at $z^*$ as 
+When $S$ is convex, the first-order criticality conditions at $z^*$ are
 $$
 -\nabla_z g(z^*) \in \mathcal{N}_{S}(z^*).
 $$
@@ -510,7 +623,7 @@ We refer to such variational inequalities as \textcolor{red}{stochastic variatio
 \end{frame}
 
 \begin{frame}
-\frametitle{Convergence}
+\frametitle{Convergence for a deterministic convex set}
 
 Take $\Phi(z,\xi) = -\nabla_z G(z, \xi)$ and denote by $S^*$ and $S^*_N$ the sets of first-order critical points of the true and SAA generalized equations, respectively.
 
@@ -720,7 +833,7 @@ We can now prove the first-order convergence for the general case.
 
 \begin{small}
 
-\begin{theo}
+\begin{theo}[Bastin, Cirillo, and Toint, 2006, Thm.~3.2]
 \label{th:fod_first}
 Assume that for almost every $\overline \zeta$ in $(\Xi_{\Pi}, \mathcal{F}_{\Pi}, P_{\Pi})$, $\epsilon_N(z, \overline{\zeta}) \rightarrow 0$ uniformly on the compact set $V$, as $N \rightarrow \infty$, and let $\overline \xi$ in $(\Xi_{\Pi}, \mathcal{F}_{\Pi}, P_{\Pi})$ be such a sampling process.
 
@@ -774,9 +887,9 @@ We apply the theorem on generalized equations with $\Gamma := \mathcal{N}_{\math
 \item[(d)] $\bsepsilon_N \rightarrow 0$ uniformly on $V$, and $\hat{\phi}_N - \phi$ is affine in $\lambda$: the convergence is uniform on $\mathcal{S}$.
 \end{itemize}
 
-%\mbox{}
+\mbox{}
 
-%Trickier: second-order.
+Then $D(S_N^*, S^*) \rightarrow 0$ almost surely, $S^*$ and $S_N^*$ being here the sets of KKT pairs $(z, \lambda)$ of the true and SAA problems.
 
 \end{frame}
 
@@ -790,7 +903,7 @@ If we strengthen our assumptions, we can also show that, almost surely, there ex
 We first consider the case where $S$ is deterministic and assume that, for a given sampling process $\overline{\xi}$, $z_N^*(\overline{\xi})$ is a local minimizer of $\hat{g}_N(z)$ over $S$.
 In other words,
 \[
-\exists\, \delta_N(\overline{\xi}) \text{ s.t. } \forall z \in
+\exists\, \delta_N(\overline{\xi}) > 0 \text{ s.t. } \forall z \in
 B \left( z_N^*(\overline{\xi}), \delta_N(\overline{\xi}) \right) \cap
 S,\ \hat{g}_N \left( z_N^*(\overline{\xi}) \right) \leq \hat{g}_N(z).
 \]
@@ -805,7 +918,7 @@ Consider the problem
 \begin{equation}\label{eq:ex_true}
 \min_{z \in [-1, 1]} z^3 - \frac{z}{2}\EE_P[\bsxi],
 \end{equation}
-where $\Xi = \lbrace -1, 1\rbrace$ and $P[\xi = -1] = P[\xi = 1] = 0.5$, so $\EE_P[\bsxi] = 0$, and \eqref{eq:ex_true} has one local minimizer only, that is also global, at $z^* = -1$.
+where $\Xi = \lbrace -1, 1\rbrace$ and $P[\bsxi = -1] = P[\bsxi = 1] = 0.5$, so $\EE_P[\bsxi] = 0$, and \eqref{eq:ex_true} has one local minimizer only, that is also global, at $z^* = -1$.
 The SAA problem is then
 \begin{equation}\label{eq:ex_approx}
 \min_{z \in [-1, 1]} z^3 - \frac{z}{2N}\sum_{i = 1}^N \xi_i.
@@ -863,7 +976,7 @@ $\left \lbrace z^* \in \mathcal{Z}\left(\lbrace
 \end{theo}
 
 \begin{proof}
-See Bastin, Cirillo, and Toint (2006), {\sl Convergence theory for
+See Theorem~4.1 in Bastin, Cirillo, and Toint (2006), {\sl Convergence theory for
 	nonconvex stochastic programming with an application to mixed logit},
 Mathematical Programming, 108(2--3):207--234.
 \end{proof}
@@ -896,7 +1009,7 @@ $\lbrace \lambda_{\ell}^* \rbrace %$ also converges to some Lagrange multipliers
 
 \mbox{}
 
-\begin{lem}
+\begin{lem}[Bastin, Cirillo, and Toint, 2006, Lemma~4.1]
 Consider a particular sampling process
 $\overline{\xi}$ in $(\Xi_{\Pi}, \mathcal{F}_{\Pi}, P_{\Pi})$ such that
 $\epsilon_N \left( z, \overline{\xi} \right) \rightarrow 0$
@@ -907,6 +1020,8 @@ z_{\ell}^* \rbrace_{\ell =  1}^{\infty} \subseteq \lbrace z_N^*
 \rbrace_{N = 1}^{\infty} \cap \operatorname{int} V$ converges to $z^*$,
 and there exists a unique vector of Lagrange multipliers $\lambda^*$ associated to $z^*$ satisfying the KKT conditions, then $\lambda^*_{\ell}(\overline{\xi})$ converges to $\lambda^*$ as $\ell \rightarrow \infty$.
 \end{lem}
+
+{\footnotesize Idea: a unique multiplier implies the Mangasarian--Fromovitz qualification at $z^*$, hence bounded multipliers nearby; any limit point of $\lbrace \lambda^*_{\ell} \rbrace$ satisfies the KKT conditions with $z^*$, so it is $\lambda^*$.}
 
 \end{frame}
 
@@ -953,7 +1068,7 @@ $[\lambda]_j^* > 0$ for each $j \in \mathcal{I} \cap \mathcal{A}(z^*)$.
 \mbox{}
 
 Consider again a particular sampling process $\overline{\xi}$ in $(\Xi_{\Pi}, \mathcal{F}_{\Pi}, P_{\Pi})$, such that $\epsilon_N (z, \overline{\xi} ) \rightarrow 0$ as $N \rightarrow \infty$. 
-If the assumptions of the above lemma hold for some subsequence $\lbrace z_{\ell}^* \rbrace_{\ell = 1}^{\infty} \rightarrow z^*$, the gradient of the Lagrangian $\nabla L\left( z^*_{\ell} ( \overline{\xi} ), \lambda_{\ell}^* ( \overline{\xi} ) \right)$ converges to $\nabla \mathcal{L} ( z^*, \lambda^* )$, as $\ell$ tends to infinity, with $\lambda_{\ell}^*(\overline{\xi}) \rightarrow \lambda^*$.
+If the assumptions of the above lemma hold for some subsequence $\lbrace z_{\ell}^* \rbrace_{\ell = 1}^{\infty} \rightarrow z^*$, then $\lambda_{\ell}^*(\overline{\xi}) \rightarrow \lambda^*$ and, with $L_{\ell}(z, \lambda) := L(z, \lambda, \epsilon_{\ell}(z, \overline{\xi}))$ the Lagrangian of the SAA problem of size $\ell$, $\nabla_z L_{\ell}\left( z^*_{\ell} ( \overline{\xi} ), \lambda_{\ell}^* ( \overline{\xi} ) \right)$ converges to $\nabla_z \mathcal{L} ( z^*, \lambda^* )$ as $\ell$ tends to infinity.
 
 \end{frame}
 
@@ -1065,7 +1180,7 @@ These are the sufficient second-order conditions: $z^*$ is a strict local minimi
 \end{theo}
 
 \begin{proof}
-See Bastin, Cirillo and Toint, 2006.
+See Theorem~4.2 in Bastin, Cirillo, and Toint (2006). Assumption (e), implicit there, gives the second-order necessary conditions at $z^*_{\ell}$, from which (ii) follows at the limit.
 \end{proof}
 
 \end{frame}
@@ -1110,14 +1225,14 @@ is non-singular at $(z^*, \lambda^*)$.
 
 \mbox{}
 
-{\footnotesize Under the LICQ and strict complementarity, this rules out a zero eigenvalue of the Hessian of the Lagrangian on the null space of the active gradients; with the necessary condition (ii), the eigenvalues are then positive.}
+{\footnotesize Non-singularity implies the LICQ; with strict complementarity, it rules out a zero eigenvalue of the Hessian of the Lagrangian on the null space of the active gradients; with the necessary condition (ii), the eigenvalues are then positive.}
 
 \end{frame}
 
 \begin{frame}
 \frametitle{Second-order convergence: corollary}
 
-\begin{coro}
+\begin{coro}[Bastin, Cirillo, and Toint, 2006, Cor.~4.1]
 Assume that, for almost every sampling process $\overline{\xi}$ in $(\Xi_{\Pi}, \mathcal{F}_{\Pi}, P_{\Pi})$, there exist some $z^* \in \mathcal{Z} \left(\lbrace z^*_N(\overline{\xi})\rbrace\right) \cap \operatorname{int} V$ associated to a unique vector of Lagrange multipliers $\lambda^*$ and some subsequence $\lbrace z_{\ell}^* \rbrace_{\ell = 1}^{\infty} \subseteq \lbrace  z_N^* \rbrace_{N = 1}^{\infty}$, such that $z^*_{\ell}(\overline{\xi}) \rightarrow z^*$, that assumptions (a)--(e) of the second-order convergence theorem hold and that the strict complementarity condition holds at $( z^*, \lambda^* )$ for the original program.
 
 \mbox{}
@@ -1157,7 +1272,7 @@ $$
 $$
 
 In other words, the SAA optimal value $v_N := \min_{z \in S} \hat{g}_N(z)$ is a {\red downward-biased} estimator of $g^* := \min_{z \in S} g(z) = g(z^*)$.
-Under \textbf{A.0}--\textbf{A.2}, $|v_N - g^*| \leq \sup_{z \in S} |\hat{g}_N(z) - g(z)| \rightarrow 0$ a.s.: $v_N$ is consistent, and asymptotically unbiased (as $|v_N| \leq \frac{1}{N}\sum_{i} K(\xi_i)$, of constant mean).
+Under \textbf{A.0}--\textbf{A.2}, $|v_N - g^*| \leq \sup_{z \in S} |\hat{g}_N(z) - g(z)| \rightarrow 0$ a.s.: $v_N$ is consistent. It is also asymptotically unbiased: $|v_N| \leq \frac{1}{N}\sum_{i} K(\xi_i)$, which converges a.s.\ and in mean (generalized dominated convergence).
 
 \end{frame}
 
@@ -1197,7 +1312,7 @@ U_M := \frac{1}{M} \sum_{i=1}^M G(\hat{z}, \xi'_i), \quad \EE[U_M \mid \hat{z}] 
 \]
 with $s_U^2$ the sample variance of the $G(\hat{z}, \xi'_i)$.
 \item
-{\blue Lower bound.} Solve $J$ SAA problems on independent samples of size $N$, with optimal values $v_N^{(1)}, \ldots, v_N^{(J)}$:
+{\blue Lower bound.} Solve $J$ SAA problems on independent samples of size $N$, with optimal values $v_N^{(1)}, \ldots, v_N^{(J)}$, of sample variance $s_L^2$:
 \[
 L_J := \frac{1}{J} \sum_{j=1}^J v_N^{(j)}, \quad \EE[L_J] = \EE[v_N] \leq g^*, \quad L_J \pm 1.96\, \frac{s_L}{\sqrt{J}}.
 \]
@@ -1228,7 +1343,7 @@ A small estimated gap certifies the candidate; a large one may come from the can
 \[
 G_j := \hat{g}_N^{(j)}(\hat{z}) - v_N^{(j)} \geq 0, \qquad \hat{G} := \frac{1}{J} \sum_{j=1}^J G_j,
 \]
-with the same expectation, $g(\hat{z}) - \EE[v_N]$, and typically a smaller variance, the two terms being positively correlated (deck~10).
+with the same expectation, $g(\hat{z}) - \EE[v_N]$, and typically a smaller variance, the two terms being positively correlated (deck~12).
 
 \end{frame}
 
@@ -1406,19 +1521,19 @@ For each number of scenarios $N$: SAA optimal values (blue) and out-of-sample va
 	\[
 	\sup_{x \in \mathcal{X}} |\hat{p}_N(x) - p(x)| \rightarrow 0
 	\]
-	w.p.1, as $N \rightarrow \infty$: the indicator, bounded by 1, is then continuous at each $x$ for almost every $\xi$, and the ULLN applies.
+	almost surely, as $N \rightarrow \infty$: the indicator, bounded by 1, is then continuous at each $x$ for almost every $\xi$, and the ULLN applies.
 	
 \end{frame}
 
 \begin{frame}
-	\frametitle{Convergence}
+	\frametitle{SAA of the chance constraint: convergence}
 	
-	Assume that  there is an optimal solution $\overline{x}$ of the true problem such that for any $\epsilon > 0$ there is $x \in \mathcal{X}$ with $\| x - \overline{x} \| \leq \epsilon$ and $p(x) < \alpha$.
+	\textbf{(A)} There is an optimal solution $\overline{x}$ of the true problem such that for any $\epsilon > 0$ there is $x \in \mathcal{X}$ with $\| x - \overline{x} \| \leq \epsilon$ and $p(x) < \alpha$.
 	
 	\mbox{}
 	
-	\begin{theo}
-		Suppose $\gamma = \alpha$, $\mathcal{X}$ compact, $f$ continuous, and $G(\cdot,\xi)$ continuous for almost every $\xi$.
+	\begin{theo}[Pagnoncelli, Ahmed, and Shapiro, 2009]
+		Suppose that \textbf{(A)} holds, $\gamma = \alpha$, $\mathcal{X}$ is compact, $f$ is continuous, and $G(\cdot,\xi)$ is continuous for almost every $\xi$.
 		Then $\hat{v}_N \rightarrow v^*$ and $D(\hat{S}_N,S^*) \rightarrow 0$ almost surely as $N \rightarrow \infty$, where $\hat{v}_N$ and $v^*$ are the optimal values, $\hat{S}_N$ and $S^*$ the sets of optimal solutions, of the approximate and true problems.
 	\end{theo}
 	
@@ -1449,8 +1564,8 @@ For each number of scenarios $N$: SAA optimal values (blue) and out-of-sample va
 	\begin{itemize}
 		\item{} {\color{blue}{Performance measures} (PM)} assess the quality of service (QoS) and
 		efficiency of a call center, e.g., service level (SL), average waiting time (AWT), abandonment ratio, occupancy ratio, etc.
-		\item {\color{blue}Service level (SL)}: the percentage of calls that are answered in a defined waiting threshold.
-		\item {\color{blue}Average waiting time (AWT)}: the average (or mean) time a customer waited to have a service.
+		\item {\color{blue}Service level (SL)}: the percentage of calls that are answered within a given waiting threshold.
+		\item {\color{blue}Average waiting time (AWT)}: the mean time a customer waits before being served.
 		\item{} QoS can be defined in the long run (expectations), or over a given time period (random variable).
 	\end{itemize}
 \end{frame}
@@ -1521,7 +1636,7 @@ For each number of scenarios $N$: SAA optimal values (blue) and out-of-sample va
 	\end{equation}
 \end{frame}
 
-\begin{frame}{Staffing and scheduling}
+\begin{frame}{Chance-constrained scheduling}
 	
 	Over a given period, the service level $S_{k,p}(\tau, y)$ and the average waiting time $W_{k,p}(y)$ are random variables.
 	
@@ -1541,7 +1656,7 @@ For each number of scenarios $N$: SAA optimal values (blue) and out-of-sample va
 \end{frame}
 
 
-\begin{frame}{Sample average approximate problem}
+\begin{frame}{Sample average approximation of (P3)}
 	\[
 	\min {c}^T{x} = \sum_{i=1}^I \sum_{q=1}^Q c_{i,q}x_{i,q}
 	\]
@@ -1591,7 +1706,7 @@ For each number of scenarios $N$: SAA optimal values (blue) and out-of-sample va
 		{\blue SAA}: $\min \ c^Tx + \frac{1}{N} \sum_{n=1}^N \left[ (c^+)^Tr_n^+ - (c^-)^Tr_n^- \right]$, with $z_n = x + r_n^+ - r_n^-$.
 	\end{itemize}
 	
-	{\blue Consistency}: optimal values and solutions converge w.p.1 when $N$ and $M$ grow together; under further assumptions, the probability of an incorrect solution decays exponentially (Ta, Mai, Bastin, L'Ecuyer, 2021).
+	{\blue Consistency}: optimal values and solutions converge almost surely when $N$ and $M$ grow together; under further assumptions, the probability of an incorrect solution decays exponentially (Ta, Mai, Bastin, L'Ecuyer, 2021).
 	
 	{\blue Solution}: linear cuts from simulated subgradients replace the chance constraints (Chan et al., 2016); L-shaped decomposition over the scenarios (deck~04; Ta, Chan, Bastin, L'Ecuyer, 2021).
 	
