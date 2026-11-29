@@ -125,41 +125,68 @@ As $S$ is a compact set, the sequence of SAA solutions has a non-empty set of li
 
 \begin{frame}
 \frametitle{Probability space of infinite dimension}
+\small
 
 Consider the stochastic process $\overline{\bsxi} = \lbrace \bsxi_i \rbrace_{i = 1}^{\infty}$, later called the {\blue sampling process}, where the random vectors $\bsxi_i$, $i = 1,2,\ldots$, are independent and identically distributed (i.i.d.).
-
-\mbox{}
-
-From the i.i.d. property and the Kolmogorov consistency theorem (see for instance Parthasarathy, {\sl Probability Measures on Metric   Spaces}, Academic Press, 1967, Chapter~V, Theorem 5.1), we can build the probability space of infinite dimension
+By the Kolmogorov consistency theorem, there is a probability space of infinite dimension $\left( \Xi_{\Pi}, \mathcal{F}_{\Pi}, P_{\Pi} \right)$, whose points are the sequences $\overline{\xi} = \lbrace \xi_i \rbrace_{i=1}^{\infty}$, such that for every $j \geq 1$,
 \[
-\left( \Xi_{\Pi}, \mathcal{F}_{\Pi}, P_{\Pi} \right),
+P_{\Pi}[B] = \prod_{i = 1}^j P[B_i]
+\quad \text{for any set } B = \prod_{i=1}^j B_i \times \prod_{i=j+1}^{\infty} \Xi, \text{ with } B_i \in \mathcal{F},\ i = 1,\ldots,j.
 \]
-where the measure $P_{\Pi}$ has the property that for every $j \geq 1$,
-\[
-P_{\Pi}[B] = \prod_{i = 1}^j P[B_i],
-\]
-for any set $B = \prod_{i=1}^j B_i \times \prod_{i=j+1}^{\infty} \Xi$, with $B_i \in \mathcal{F}$, $i =
-1,\ldots,j$.
+
+\vspace{-3mm}
+\begin{center}
+\begin{tikzpicture}[x=1.05cm,y=0.7cm,>=latex,font=\footnotesize]
+  \draw[->,gray] (0.3,0) -- (9.6,0) node[right,black,inner sep=2pt]{$i$};
+  \draw[->,gray] (0.3,0) -- (0.3,2.75) node[above,black,inner sep=1pt]{$\xi_i$};
+  \foreach \i in {4,...,8} \draw[gray!45,line width=3pt] (\i,0) -- (\i,2.4);
+  \foreach \i/\lo/\hi in {1/0.9/1.9,2/0.4/1.3,3/1.2/2.1} {
+    \draw[gray!45,line width=3pt] (\i,0) -- (\i,2.4);
+    \draw[blue,line width=3pt] (\i,\lo) -- (\i,\hi);
+    \node[blue,inner sep=1pt] at (\i-0.3,\hi+0.05) {$B_{\i}$};
+  }
+  \foreach \i in {1,...,8} \node[below,inner sep=3pt] at (\i,0) {\scriptsize\i};
+  \node at (8.9,1.2) {$\cdots$};
+  \node[gray!70!black] at (6,2.62) {no restriction: $\Xi$};
+  \draw[green!45!black,line width=0.8pt] plot[mark=*,mark size=1.3pt] coordinates {(1,1.4) (2,0.9) (3,1.6) (4,0.3) (5,2.0) (6,1.1) (7,0.6) (8,1.8)};
+  \draw[orange!90!black,line width=0.8pt] plot[mark=*,mark size=1.3pt] coordinates {(1,1.1) (2,1.2) (3,1.95) (4,1.5) (5,0.4) (6,2.2) (7,1.3) (8,0.9)};
+  \draw[red,dashed,line width=0.8pt] plot[mark=*,mark size=1.3pt,mark options={solid}] coordinates {(1,1.7) (2,2.0) (3,1.4) (4,0.8) (5,1.2) (6,0.5) (7,1.9) (8,1.4)};
+  \node[anchor=west,align=left,font=\scriptsize] at (10.0,1.4)
+    {{\color{green!45!black}---}, {\color{orange!90!black}---}: sequences in $B$,\\through the $j = 3$ windows;\\[2pt]{\color{red}- -}: a sequence outside $B$,\\it misses $B_2$.};
+\end{tikzpicture}
+\end{center}
+
+\vspace{-3mm}
+{\footnotesize A point of the space is a whole sequence of draws. The set $B$ (a {\it cylinder}) restricts the first $j$ draws only, and its probability is that of $j$ independent draws. Reference: Parthasarathy, {\sl Probability Measures on Metric Spaces}, Academic Press, 1967, Chapter~V, Theorem 5.1.}
 
 \end{frame}
 
 \begin{frame}
 \frametitle{Probability space of infinite dimension (cont'd)}
 
-In other words, the marginal measures defined on $\prod_{i = 1}^j (\Xi, \mathcal{F})$, with finite $j$, $j \geq 1$, correspond to the product measures $\prod_{i = 1}^j P$, as expected.
+We can therefore see $\overline{\bsxi}$ as a random variable on $\left( \Xi_{\Pi}, \mathcal{F}_{\Pi}, P_{\Pi} \right)$, whose realizations are the sequences of successive draws $\overline{\xi} = \lbrace \xi_i \rbrace_{i = 1}^{\infty}$: one $\overline{\xi}$ gives the samples of {\blue every} size $N$, nested, hence a whole trajectory $N \mapsto \hat{g}_N(z)$, and later $N \mapsto z_N^*$.
 
-\mbox{}
+\begin{center}
+\begin{tikzpicture}[x=0.135cm,y=0.56cm,>=latex,font=\footnotesize]
+  \draw[->,gray] (0,-1) -- (85,-1) node[right,black,inner sep=2pt]{$N$};
+  \draw[->,gray] (0,-1) -- (0,3.1) node[above,black,inner sep=1pt]{$\hat{g}_N(z)$};
+  \foreach \N in {1,20,40,60,80} \draw[gray] (\N,-1) -- (\N,-1.1) node[below,black,inner sep=2pt]{\scriptsize\N};
+  \draw[black,dashed] (0,1) -- (83,1);
+  \node[left,inner sep=2pt] at (0,1) {$g(z)$};
+  \draw[blue,line width=0.7pt] plot coordinates {(1,0.591) (2,1.204) (3,1.016) (4,0.886) (5,0.611) (6,0.619) (7,0.928) (8,1.021) (9,1.203) (10,1.223) (11,1.260) (12,1.263) (13,1.038) (14,1.133) (15,1.178) (16,1.217) (17,1.045) (18,0.887) (19,0.818) (20,0.790) (21,0.823) (22,0.828) (23,0.872) (24,0.834) (25,0.861) (26,0.890) (27,0.855) (28,0.958) (29,0.991) (30,1.055) (31,1.021) (32,0.983) (33,0.967) (34,0.963) (35,0.993) (36,1.004) (37,0.985) (38,0.945) (39,0.925) (40,0.976) (41,0.945) (42,0.955) (43,0.972) (44,0.919) (45,0.922) (46,0.969) (47,0.901) (48,0.893) (49,0.892) (50,0.868) (51,0.886) (52,0.886) (53,0.844) (54,0.871) (55,0.893) (56,0.922) (57,0.964) (58,0.975) (59,0.978) (60,0.944) (61,0.961) (62,0.946) (63,0.935) (64,0.905) (65,0.882) (66,0.871) (67,0.904) (68,0.857) (69,0.826) (70,0.834) (71,0.869) (72,0.883) (73,0.843) (74,0.791) (75,0.801) (76,0.788) (77,0.768) (78,0.791) (79,0.816) (80,0.821)};
+  \draw[red,line width=0.7pt] plot coordinates {(1,1.393) (2,1.544) (3,2.213) (4,2.157) (5,2.092) (6,2.056) (7,1.547) (8,1.735) (9,1.823) (10,1.825) (11,1.463) (12,1.340) (13,1.418) (14,1.181) (15,1.149) (16,1.242) (17,1.104) (18,1.241) (19,1.275) (20,1.249) (21,1.262) (22,1.298) (23,1.293) (24,1.357) (25,1.301) (26,1.264) (27,1.315) (28,1.306) (29,1.247) (30,1.289) (31,1.355) (32,1.322) (33,1.245) (34,1.232) (35,1.218) (36,1.199) (37,1.254) (38,1.204) (39,1.251) (40,1.194) (41,1.158) (42,1.179) (43,1.217) (44,1.243) (45,1.250) (46,1.249) (47,1.249) (48,1.263) (49,1.252) (50,1.256) (51,1.269) (52,1.264) (53,1.282) (54,1.293) (55,1.346) (56,1.350) (57,1.331) (58,1.315) (59,1.310) (60,1.329) (61,1.315) (62,1.320) (63,1.361) (64,1.292) (65,1.259) (66,1.261) (67,1.267) (68,1.269) (69,1.255) (70,1.266) (71,1.269) (72,1.253) (73,1.303) (74,1.307) (75,1.291) (76,1.285) (77,1.277) (78,1.272) (79,1.213) (80,1.201)};
+  \draw[green!45!black,line width=0.7pt] plot coordinates {(1,2.614) (2,0.872) (3,0.879) (4,1.291) (5,1.507) (6,1.820) (7,1.314) (8,1.204) (9,1.121) (10,1.208) (11,1.348) (12,0.961) (13,1.098) (14,0.926) (15,1.004) (16,0.854) (17,0.879) (18,0.992) (19,0.980) (20,0.996) (21,1.057) (22,1.065) (23,1.056) (24,1.156) (25,1.217) (26,1.190) (27,1.346) (28,1.268) (29,1.309) (30,1.285) (31,1.282) (32,1.309) (33,1.310) (34,1.331) (35,1.252) (36,1.178) (37,1.200) (38,1.154) (39,1.108) (40,1.046) (41,1.095) (42,1.121) (43,1.173) (44,1.135) (45,1.132) (46,1.089) (47,1.113) (48,1.164) (49,1.132) (50,1.179) (51,1.206) (52,1.197) (53,1.134) (54,1.173) (55,1.167) (56,1.147) (57,1.155) (58,1.164) (59,1.202) (60,1.171) (61,1.198) (62,1.233) (63,1.267) (64,1.258) (65,1.236) (66,1.257) (67,1.256) (68,1.255) (69,1.284) (70,1.274) (71,1.219) (72,1.207) (73,1.163) (74,1.179) (75,1.183) (76,1.168) (77,1.166) (78,1.181) (79,1.180) (80,1.204)};
+  \draw[orange!90!black,line width=0.7pt] plot coordinates {(1,0.902) (2,1.783) (3,2.318) (4,2.632) (5,2.091) (6,2.144) (7,1.551) (8,1.266) (9,0.887) (10,1.070) (11,0.884) (12,0.892) (13,0.877) (14,0.882) (15,0.827) (16,0.861) (17,1.038) (18,1.040) (19,1.082) (20,1.158) (21,1.136) (22,1.038) (23,0.998) (24,1.069) (25,0.961) (26,0.926) (27,0.988) (28,1.034) (29,1.033) (30,1.075) (31,1.081) (32,1.020) (33,0.943) (34,0.915) (35,0.960) (36,0.936) (37,0.898) (38,0.868) (39,0.809) (40,0.809) (41,0.768) (42,0.787) (43,0.704) (44,0.723) (45,0.706) (46,0.645) (47,0.677) (48,0.675) (49,0.609) (50,0.588) (51,0.606) (52,0.599) (53,0.630) (54,0.659) (55,0.685) (56,0.700) (57,0.743) (58,0.765) (59,0.781) (60,0.729) (61,0.757) (62,0.795) (63,0.791) (64,0.782) (65,0.833) (66,0.793) (67,0.808) (68,0.867) (69,0.848) (70,0.866) (71,0.910) (72,0.909) (73,0.922) (74,0.943) (75,0.924) (76,0.923) (77,0.931) (78,0.948) (79,0.948) (80,0.945)};
+  \node[anchor=east,font=\scriptsize] at (83,2.6) {one curve per sampling process $\overline{\xi}$, at a fixed $z$};
+\end{tikzpicture}
+\end{center}
 
-We therefore can see $\overline{\bsxi}$ as a random variable on $\left( \Xi_{\Pi}, \mathcal{F}_{\Pi}, P_{\Pi} \right)$, whose realizations are the sequences of successive draws, i.e. 
-$\overline{\xi} = \lbrace \xi_i \rbrace_{i = 1}^{\infty}$.
+\vspace{-3mm}
+From now on, \textsl{\blue almost everywhere} (a.e.) and \textsl{\blue almost surely} (a.s.) refer to this space: a property holds a.s.\ if it holds for almost every sampling process $\overline{\xi}$, that is, for almost every curve.
 
-\mbox{}
+\smallskip
 
-From now on, the expressions \textsl{\blue almost everywhere} (a.e.) and \textsl{\blue almost surely} (a.s.) refer to this space: a property holds a.s.\ if it holds for almost every sampling process $\overline{\xi}$.
-
-\mbox{}
-
-{\blue Almost sure convergence}, written $\overset{a.s.}{\longrightarrow}$, is the only mode of convergence used in this deck; it is recalled, with convergence in probability and in distribution, in the {\red probability background notes}.
+{\footnotesize {\blue Almost sure convergence}, written $\overset{a.s.}{\longrightarrow}$, is the only mode of convergence used in this deck; it is recalled, with convergence in probability and in distribution, in the {\red probability background notes}.}
 
 \end{frame}
 
@@ -185,46 +212,140 @@ The family $G(z, \xi)$, $z \in S$, is dominated by a $P$-integrable function $K(
 \end{frame}
 
 \begin{frame}
-\frametitle{\textbf{A.2} is not implied by \textbf{A.1}}
+\frametitle{\textbf{A.2} is not implied by \textbf{A.1}: an example}
+\small
 
-Even when $g$ is finite everywhere and \textbf{A.1} holds, \textbf{A.2} can fail, and the uniform law of large numbers below with it.
-Let $S = [0,1]$, and let $\bsxi$ take the values $n = 1, 2, \ldots$ with
-\[
-P[\bsxi = n] = \frac{1}{n(n+1)}, \quad \text{so that} \quad P[\bsxi \geq n] = \frac{1}{n} \quad \text{and} \quad \EE[\bsxi] = \sum_{n=1}^{\infty} \frac{1}{n+1} = +\infty.
-\]
-Let $b_n$ be a $C^1$ bump of height 1 centred at $1/n$, the supports of the $b_n$ being disjoint, and set
-$
-G(z, n) := (n+1)\, b_n(z).
-$
+\textbf{A.1} and the finiteness of $g$ hold at each $z$ separately; \textbf{A.2} asks for one integrable function above $|G(z,\cdot)|$ for all $z$ at once. On $S = [0,1]$, an example where only \textbf{A.2} fails:
 \begin{itemize}
 \item
-\textbf{A.1} holds: each $G(\cdot, n)$ is $C^1$.
+$\bsxi$ takes the values $n = 1, 2, \ldots$, with $P[\bsxi = n] = \frac{1}{n(n+1)} = \frac{1}{n} - \frac{1}{n+1}$. The sum telescopes,
+$P[\bsxi \geq n] = \big( \frac{1}{n} - \frac{1}{n+1} \big) + \big( \frac{1}{n+1} - \frac{1}{n+2} \big) + \cdots = \frac{1}{n}$,
+and with $n = 1$ the probabilities sum to 1;
 \item
-$g$ is finite: at a given $z$, at most one bump is nonzero, and $g(z) = (n+1)\, P[\bsxi = n]\, b_n(z) = b_n(z)/n \leq 1$.
-\item
-\textbf{A.2} fails: $\sup_z G(z,n) = n+1$, so any envelope satisfies $\EE[K(\bsxi)] \geq \sum_n \frac{n+1}{n(n+1)} = \sum_n \frac{1}{n} = +\infty$.
+to each $n$ corresponds a {\blue bump} $b_n$ around the point $1/n$, of half-width $r_n := \frac{1}{3n(n+1)}$:
 \end{itemize}
 
-{\footnotesize For instance $b_n(z) = \big(1 - (z - 1/n)^2/r_n^2\big)_+^2$, with $r_n = 1/(3n(n+1))$.}
+\begin{columns}[c]
+\begin{column}{0.58\textwidth}
+\[
+b_n(z) := \begin{cases}
+\left( 1 - \left( \dfrac{z - 1/n}{r_n} \right)^2 \right)^2 & \text{if } |z - 1/n| \leq r_n, \\[2mm]
+0 & \text{otherwise.}
+\end{cases}
+\]
+\end{column}
+\begin{column}{0.4\textwidth}%
+\centering
+\begin{tikzpicture}[x=1.45cm,y=1.15cm,>=latex,font=\scriptsize]
+  \draw[->,gray] (-1.55,0) -- (1.6,0) node[right,black,inner sep=1pt]{$z$};
+  \draw[blue,line width=0.9pt] (-1.5,0) -- (-1,0) -- plot[domain=-1:1,samples=40] (\x,{(1-(\x)^2)^2}) -- (1.5,0);
+  \draw[gray,dashed] (0,0) -- (0,1);
+  \draw[gray,dashed] (-0.45,1) -- (0.45,1);
+  \node[left,inner sep=1pt] at (-0.45,1) {1};
+  \foreach \x/\l in {-1/{\frac{1}{n} - r_n},0/{\frac{1}{n}},1/{\frac{1}{n} + r_n}} {
+    \draw[gray] (\x,0) -- (\x,-0.06);
+    \node[below,inner sep=3pt] at (\x,0) {$\l$};
+  }
+  \node[blue] at (0.75,0.8) {$b_n$};
+\end{tikzpicture}
+\end{column}
+\end{columns}
+
+\begin{itemize}
+\item
+$b_n$ is $C^1$, equals 1 at $1/n$, and vanishes outside $[1/n - r_n,\ 1/n + r_n]$. These intervals are disjoint, as $r_n + r_{n+1} < \frac{1}{n} - \frac{1}{n+1}$: {\blue at most one bump is nonzero at a given $z$}.
+\item
+Finally, $G(z, n) := (n+1)\, b_n(z)$: the bump $b_n$, scaled to the height $n+1$.
+\end{itemize}
 
 \end{frame}
 
 \begin{frame}
-\frametitle{Without \textbf{A.2}, the uniform law fails}
+\frametitle{The example: the functions $G(\cdot, n)$ and $g$}
 
-At each fixed $z$, the strong law of large numbers applies: $\hat{g}_N(z) \rightarrow g(z)$ a.s.
+Each outcome $n$ of $\bsxi$ gives one function $G(\cdot, n)$, a single peak of height $n + 1$ at $1/n$ (left). Their expectation $g$ (right) weighs the peak of $G(\cdot, n)$ by $P[\bsxi = n] = \frac{1}{n(n+1)}$.
 
-\mbox{}
+\medskip
 
-Uniformly, it does not. As $G \geq 0$, evaluating at $z = 1/\xi_N$, the peak of the last draw,
+\begin{center}
+\begin{tikzpicture}[>=latex,font=\footnotesize]
+  % bump n: centre 1/n, radius 1/(3n(n+1)), profile (1 - t^2)^2
+  \begin{scope}[x=5.05cm,y=0.5cm]
+    \draw[->,gray] (0,0) -- (1.12,0) node[right,black,inner sep=2pt]{$z$};
+    \draw[->,gray] (0,0) -- (0,5.9);
+    \foreach \v in {1,2,3,4,5} \draw[gray] (0,\v) -- (-0.012,\v) node[left,black,inner sep=2pt]{\scriptsize\v};
+    \foreach \n/\col in {1/blue,2/red,3/green!45!black,4/orange!90!black} {
+      \pgfmathsetmacro{\c}{1/\n}
+      \pgfmathsetmacro{\r}{1/(3*\n*(\n+1))}
+      \pgfmathsetmacro{\lo}{\c-\r}
+      \pgfmathsetmacro{\hi}{min(\c+\r,1)}
+      \draw[\col,line width=0.9pt] plot[domain=\lo:\hi,samples=40] (\x,{(\n+1)*(1-((\x-\c)/\r)^2)^2});
+      \draw[gray] (\c,0) -- (\c,-0.18);
+    }
+    \node[below,inner sep=3pt] at (1,0) {\scriptsize $1$};
+    \node[below,inner sep=3pt] at (0.5,0) {\scriptsize $\frac12$};
+    \node[below,inner sep=3pt] at (0.3333,0) {\scriptsize $\frac13$};
+    \node[below,inner sep=3pt] at (0.25,0) {\scriptsize $\frac14$};
+    \node[blue] at (0.9,2.3) {$n = 1$};
+    \node[red] at (0.61,3.0) {$n = 2$};
+    \node[green!45!black] at (0.43,4.1) {$n = 3$};
+    \node[orange!90!black] at (0.2,5.4) {$n = 4$};
+    \node at (0.1,1.2) {$\cdots$};
+    \node[anchor=west] at (0.52,5.4) {$G(\cdot, n)$: height $n+1$};
+  \end{scope}
+  \begin{scope}[xshift=7.4cm,x=5.05cm,y=2.5cm]
+    \draw[->,gray] (0,0) -- (1.12,0) node[right,black,inner sep=2pt]{$z$};
+    \draw[->,gray] (0,0) -- (0,1.18);
+    \draw[gray] (0,1) -- (-0.012,1) node[left,black,inner sep=2pt]{\scriptsize 1};
+    \foreach \n/\col in {1/blue,2/red,3/green!45!black,4/orange!90!black} {
+      \pgfmathsetmacro{\c}{1/\n}
+      \pgfmathsetmacro{\r}{1/(3*\n*(\n+1))}
+      \pgfmathsetmacro{\lo}{\c-\r}
+      \pgfmathsetmacro{\hi}{min(\c+\r,1)}
+      \draw[\col,line width=0.9pt] plot[domain=\lo:\hi,samples=40] (\x,{(1/\n)*(1-((\x-\c)/\r)^2)^2});
+      \draw[gray] (\c,0) -- (\c,-0.036);
+    }
+    \draw[black,line width=0.5pt] (0.2,0) -- (0.19,0) (0.2667,0) -- (0.3055,0) (0.3611,0) -- (0.4444,0) (0.5556,0) -- (0.8333,0);
+    \node[below,inner sep=3pt] at (1,0) {\scriptsize $1$};
+    \node[below,inner sep=3pt] at (0.5,0) {\scriptsize $\frac12$};
+    \node[below,inner sep=3pt] at (0.3333,0) {\scriptsize $\frac13$};
+    \node[below,inner sep=3pt] at (0.25,0) {\scriptsize $\frac14$};
+    \node at (0.1,0.12) {$\cdots$};
+    \node[anchor=west] at (0.3,1.08) {$g$: height $\frac{1}{n}$ at $z = \frac{1}{n}$};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+\item
+The rare outcomes (large $n$) give tall, narrow peaks near $0$: the peaks of $G(\cdot, n)$ are unbounded.
+\item
+Weighted by their probabilities, they are small: the peaks of $g$ have height $\frac{1}{n}$.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{The example: \textbf{A.1} holds, $g$ is finite, \textbf{A.2} fails}
+
+\begin{itemize}
+\item
+{\blue \textbf{A.1} holds}: each $G(\cdot, n)$ is $C^1$.
+
+\medskip
+\item
+{\blue $g$ is finite}: a given $z$ lies in the support of at most one bump, say $b_n$, so only the outcome $\bsxi = n$ contributes to the expectation:
 \[
-\sup_{z \in S} \left| \hat{g}_N(z) - g(z) \right| \geq \frac{1}{N}\, G(1/\xi_N, \xi_N) - g(1/\xi_N) = \frac{\xi_N + 1}{N} - \frac{1}{\xi_N}.
+g(z) = P[\bsxi = n]\, G(z, n) = \frac{1}{n(n+1)}\, (n+1)\, b_n(z) = \frac{b_n(z)}{n} \leq 1.
 \]
-For any $c > 0$, $\sum_N P[\bsxi_N \geq cN] = \sum_N 1/\lceil cN \rceil = +\infty$, and the draws are independent: by the second Borel--Cantelli lemma, $\xi_N \geq cN$ for infinitely many $N$, almost surely.
+\item
+{\red \textbf{A.2} fails}: a function $K$ that dominates $G(z, \cdot)$ for every $z$ must lie above the peak of each bump, $K(n) \geq \sup_{z} G(z,n) = n+1$, so that
+\[
+\EE[K(\bsxi)] \geq \sum_{n=1}^{\infty} P[\bsxi = n]\, (n+1) = \sum_{n=1}^{\infty} \frac{1}{n} = +\infty.
+\]
+\end{itemize}
 
-\mbox{}
-
-Hence $\limsup_N \sup_{z \in S} |\hat{g}_N(z) - g(z)| \geq c$ for every $c > 0$: the uniform deviation is unbounded, almost surely.
+At each $z$, a single outcome matters and all is well; no integrable function covers all the $z$ at once. The uniform law of large numbers, stated next, fails on this example.
 
 \end{frame}
 
@@ -265,6 +386,81 @@ The law of large numbers, its weak and strong forms, and the modes of convergenc
 \mbox{}
 
 Proof: see Theorem 7.48 in A.~Shapiro, D.~Dentcheva, and A.~Ruszczy\'nski, \href{https://bpb-us-e1.wpmucdn.com/sites.gatech.edu/dist/4/1470/files/2021/03/SPbook.pdf}{\sl Lectures on Stochastic Programming: Modeling and Theory}, SIAM, 2009 (first edition, freely available).
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Without \textbf{A.2}, the uniform law can fail}
+\small
+
+Back to the example of the bumps, where \textbf{A.1} holds and \textbf{A.2} fails. At each fixed $z$, the strong law of large numbers applies: $\hat{g}_N(z) \rightarrow g(z)$ a.s., but not uniformly in $z$.
+
+\smallskip
+
+{\blue The SAA objective is a sum of peaks}, one per value drawn: a value $n$ drawn $k$ times gives $\hat{g}_N$ a peak of height $\frac{k}{N}(n+1)$ at $1/n$, where $g$ has height $\frac{1}{n}$.
+
+\begin{center}
+\begin{tikzpicture}[x=7.2cm,y=1.35cm,>=latex,font=\footnotesize]
+  \draw[->,gray] (0,0) -- (1.1,0) node[right,black,inner sep=2pt]{$z$};
+  \draw[->,gray] (0,0) -- (0,1.55);
+  \draw[gray] (0,1) -- (-0.01,1) node[left,black,inner sep=2pt]{\scriptsize 1};
+  % g: heights 1/n; SAA with N = 10 and the draws 1 (6 times), 2 (twice), 3 (once), 12 (once)
+  \foreach \n/\h in {1/1.2,2/0.6,3/0.4} {
+    \pgfmathsetmacro{\c}{1/\n}
+    \pgfmathsetmacro{\r}{1/(3*\n*(\n+1))}
+    \pgfmathsetmacro{\lo}{\c-\r}
+    \pgfmathsetmacro{\hi}{min(\c+\r,1)}
+    \draw[red,line width=0.9pt] plot[domain=\lo:\hi,samples=40] (\x,{\h*(1-((\x-\c)/\r)^2)^2});
+    \draw[black,line width=0.9pt] plot[domain=\lo:\hi,samples=40] (\x,{(1/\n)*(1-((\x-\c)/\r)^2)^2});
+  }
+  \pgfmathsetmacro{\r}{1/(3*4*5)}
+  \draw[black,line width=0.9pt] plot[domain=0.25-\r:0.25+\r,samples=30] (\x,{0.25*(1-((\x-0.25)/\r)^2)^2});
+  \draw[red,line width=0.9pt] (0.0812,0) -- (0.0833,1.3) -- (0.0854,0);
+  \draw[black,line width=0.9pt] (0.0812,0) -- (0.0833,0.083) -- (0.0854,0);
+  \foreach \x/\l in {1/1,0.5/{\frac12},0.3333/{\frac13},0.25/{\frac14},0.0833/{\frac{1}{12}}} {
+    \draw[gray] (\x,0) -- (\x,-0.04);
+    \node[below,inner sep=3pt] at (\x,0) {\scriptsize $\l$};
+  }
+  \node[red,anchor=west] at (0.1,1.3) {the last draw, $\xi_N = 12$: height $\frac{13}{10}$, where $g = \frac{1}{12}$};
+  \node[anchor=west,align=left,font=\scriptsize] at (1.16,0.75)
+    {{\color{red}---} $\hat{g}_N$, for $N = 10$ and the draws\\\phantom{---} $1,1,2,1,3,1,1,2,1,12$\\[2pt]--- $g$};
+\end{tikzpicture}
+\end{center}
+
+\vspace{-3mm}
+{\blue A lower bound on the uniform deviation}: evaluate at $z = 1/\xi_N$, the peak of the last draw. All the terms of $\hat{g}_N$ are nonnegative, and $g(1/n) = 1/n$, so
+\[
+\sup_{z \in S} \left| \hat{g}_N(z) - g(z) \right| \geq \hat{g}_N(1/\xi_N) - g(1/\xi_N) \geq \frac{1}{N}\, G(1/\xi_N, \xi_N) - g(1/\xi_N) = \frac{\xi_N + 1}{N} - \frac{1}{\xi_N}.
+\]
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Without \textbf{A.2}, the uniform law can fail (cont'd)}
+\small
+
+The previous slide gives the lower bound
+$\sup_{z \in S} | \hat{g}_N(z) - g(z) | \geq \frac{\xi_N + 1}{N} - \frac{1}{\xi_N}$,
+which is large when the last draw $\xi_N$ is of the order of $N$. This happens again and again:
+\begin{itemize}
+\item
+fix $c > 0$, and consider the events $A_N := \lbrace \bsxi_N \geq cN \rbrace$, $N = 1, 2, \ldots$;
+\item
+as $P[\bsxi \geq n] = \frac{1}{n}$, $P[A_N] = \frac{1}{\lceil cN \rceil} \geq \frac{1}{cN + 1}$, and $\sum_{N} P[A_N] = +\infty$ (harmonic series);
+\item
+the draws are independent, hence so are the $A_N$: by the {\blue second Borel--Cantelli lemma}, almost surely, infinitely many of the $A_N$ occur;
+\item
+for each such $N$, $\xi_N \geq cN$ gives $\frac{\xi_N + 1}{N} \geq c$ and $\frac{1}{\xi_N} \leq \frac{1}{cN}$, so that
+$\sup_{z \in S} | \hat{g}_N(z) - g(z) | \geq \frac{\xi_N + 1}{N} - \frac{1}{\xi_N} \geq c - \frac{1}{cN}$.
+\end{itemize}
+
+\medskip
+
+Hence, almost surely,
+\[
+\limsup_{N \rightarrow \infty}\ \sup_{z \in S} \left| \hat{g}_N(z) - g(z) \right| \geq c \quad \text{for every } c > 0:
+\]
+the uniform deviation does not tend to $0$, it is not even bounded. {\red $\hat{g}_N$ converges to $g$ at every $z$, but not uniformly}: the peak of a single large draw is enough to keep the two functions apart.
 
 \end{frame}
 
@@ -538,7 +734,7 @@ The {\blue first-order convergence} can be derived from the stochastic variation
 A. Shapiro, {\sl Monte Carlo sampling methods},
 in A.~Shapiro and A.~Ruszczy\'nski, editors, {\sl Stochastic Programming}, volume~10 of {\sl Handbooks in Operations Research and Management Science}, pages 353--425. Elsevier, 2003;
 \item
-A. Shapiro, {\sl Statistical Inference}, Chapter 5 in {\sl Lectures on Stochastic Programming: Modeling and Theory} ($3^{\text{rd}}$ edition), SIAM, 2021; Theorem 5.12 in the freely available first edition (2009).
+A. Shapiro, {\sl Statistical Inference}, Chapter 5 in \href{https://bpb-us-e1.wpmucdn.com/sites.gatech.edu/dist/4/1470/files/2021/03/SPbook.pdf}{\sl Lectures on Stochastic Programming: Modeling and Theory} ($3^{\text{rd}}$ edition), SIAM, 2021; Theorem 5.12 in the freely available first edition (2009).
 \end{itemize}
 
 \end{frame}
