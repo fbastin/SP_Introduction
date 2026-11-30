@@ -1597,23 +1597,39 @@ Under \textbf{A.0}--\textbf{A.2}, $|v_N - g^*| \leq \sup_{z \in S} |\hat{g}_N(z)
 
 \begin{frame}
 \frametitle{Two bounds on the optimal value}
-\small
 
 For any candidate $\hat{z} \in S$, $g(\hat{z}) \geq g^*$: the true value of a feasible solution is an {\red upper bound}. With the previous slide,
 \[
 \EE[v_N] \leq g^* \leq \EE[g(z_N^*)].
 \]
 
-{\blue Larger samples give a tighter lower bound} (Mak, Morton, and Wood, 1999): $\EE[v_N] \leq \EE[v_{N+1}]$.
-
-\smallskip
-
-Proof: in a sample of size $N+1$, let $\hat{g}_N^{(-i)}$ be the average of $G(\cdot,\xi_l)$ over the $N$ draws $l \neq i$. Then $\hat{g}_{N+1} = \frac{1}{N+1} \sum_{i=1}^{N+1} \hat{g}_N^{(-i)}$, and the minimum of an average is at least the average of the minima:
+{\blue Larger samples give a tighter lower bound} (Mak, Morton, and Wood, 1999):
 \[
-v_{N+1} \geq \frac{1}{N+1} \sum_{i=1}^{N+1} \min_{z \in S} \hat{g}_N^{(-i)}(z).
+\EE[v_N] \leq \EE[v_{N+1}].
 \]
-Each term has the distribution of $v_N$; take the expectation.
+
 The upper bound $\EE[g(z_N^*)]$ enjoys no such guarantee in general.
+
+\mbox{}
+
+The proof compares a sample of size $N+1$ with the $N+1$ samples of size $N$ obtained by leaving out one of its draws.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Monotonicity of the lower bound: proof}
+\small
+
+In a sample of size $N+1$, let $\hat{g}_N^{(-i)} := \frac{1}{N} \sum_{l \neq i} G(\cdot, \xi_l)$ be the average over the $N$ draws other than $\xi_i$, for $i = 1,\ldots,N+1$.
+Each draw $\xi_l$ is left out of one of these $N+1$ averages and appears in the $N$ others:
+\[
+\sum_{i=1}^{N+1} \hat{g}_N^{(-i)} = \frac{1}{N} \sum_{i=1}^{N+1} \sum_{l \neq i} G(\cdot, \xi_l) = \frac{1}{N} \sum_{l=1}^{N+1} N\, G(\cdot, \xi_l) = (N+1)\, \hat{g}_{N+1}.
+\]
+So $\hat{g}_{N+1}$ is the average of the $\hat{g}_N^{(-i)}$, and a minimum of an average is at least the average of the minima:
+\[
+v_{N+1} = \min_{z \in S} \frac{1}{N+1} \sum_{i=1}^{N+1} \hat{g}_N^{(-i)}(z) \geq \frac{1}{N+1} \sum_{i=1}^{N+1} \min_{z \in S} \hat{g}_N^{(-i)}(z).
+\]
+The draws being i.i.d., each term $\min_{z \in S} \hat{g}_N^{(-i)}(z)$ is the optimal value of an SAA with $N$ draws, and has the distribution of $v_N$. Taking the expectation, $\EE[v_{N+1}] \geq \EE[v_N]$.
 
 \end{frame}
 
@@ -1621,18 +1637,18 @@ The upper bound $\EE[g(z_N^*)]$ enjoys no such guarantee in general.
 \frametitle{Out-of-sample validation}
 \small
 
-In practice $g$ is unknown: both bounds are {\blue estimated}, with confidence intervals of level $1 - \alpha$ given by the central limit theorem (background notes), where $q_\alpha := \Phi^{-1}(1 - \alpha/2)$ is a quantile of the $N(0,1)$ distribution, of cdf $\Phi$.
+In practice $g$ is unknown: both bounds are {\blue estimated}, with confidence intervals of level $1 - \alpha$ given by the central limit theorem (background notes), where $\Phi$ is the cdf of the $N(0,1)$ distribution.
 
 \begin{itemize}
 \item
 {\blue Upper bound.} Given a candidate $\hat{z}$, draw a new sample $\xi'_1, \ldots, \xi'_M$, independent of the one that produced $\hat{z}$; with $s_U^2$ the sample variance of the $G(\hat{z}, \xi'_i)$,
 \[
-U_M := \frac{1}{M} \sum_{i=1}^M G(\hat{z}, \xi'_i), \quad \EE[U_M \mid \hat{z}] = g(\hat{z}) \geq g^*, \quad U_M \pm q_\alpha \frac{s_U}{\sqrt{M}}.
+U_M := \frac{1}{M} \sum_{i=1}^M G(\hat{z}, \xi'_i), \quad \EE[U_M \mid \hat{z}] = g(\hat{z}) \geq g^*, \quad U_M \pm \Phi^{-1}\!\left(1-\tfrac{\alpha}{2}\right) \frac{s_U}{\sqrt{M}}.
 \]
 \item
 {\blue Lower bound.} Solve $J$ SAA problems on independent samples of size $N$, with optimal values $v_N^{(1)}, \ldots, v_N^{(J)}$, of sample variance $s_L^2$:
 \[
-L_J := \frac{1}{J} \sum_{j=1}^J v_N^{(j)}, \quad \EE[L_J] = \EE[v_N] \leq g^*, \quad L_J \pm q_\alpha \frac{s_L}{\sqrt{J}}.
+L_J := \frac{1}{J} \sum_{j=1}^J v_N^{(j)}, \quad \EE[L_J] = \EE[v_N] \leq g^*, \quad L_J \pm \Phi^{-1}\!\left(1-\tfrac{\alpha}{2}\right) \frac{s_L}{\sqrt{J}}.
 \]
 \end{itemize}
 
@@ -1678,7 +1694,7 @@ keep the candidate $\hat{z}$ with the smallest estimate $U_M$.
 
 \mbox{}
 
-The estimate of the selected candidate is {\red optimistic} again: it is the smallest of $J$ noisy estimates, the mechanism of the overfitting slide one level up.
+The estimate of the selected candidate is {\red optimistic} again: it is the smallest of $J$ noisy estimates. The selection is itself a small SAA problem, a sample average minimized over the $J$ candidates instead of $S$, and its optimal value is biased downward for the same reason as $v_N$.
 
 \mbox{}
 
@@ -1688,56 +1704,152 @@ A {\blue fresh} sample, independent of the selection, estimates its value withou
 
 \begin{frame}
 \frametitle{Example: a loss-averse portfolio}
+\small
 
-Notebook {\tt code/portfolio\_stochastic\_programming.ipynb}:
+Notebook {\tt code/portfolio\_stochastic\_programming.ipynb}.
 \begin{itemize}
 \item
-$z$: proportions of the budget in 8 exchange-traded funds (stocks, bonds, gold, real estate); $\xi$: their daily returns;
+{\blue Decision} $z$: the proportions of a budget invested in 8 exchange-traded funds (stocks, bonds, gold, real estate), $S = \lbrace z \geq 0,\ \sum_i z_i = 1 \rbrace$.
 \item
-$G(z,\xi) = \max(-\xi^Tz, -\lambda\, \xi^Tz)$, $\lambda = 2$: a loss weighs twice as much as a gain; a linear program with simple recourse (deck~03);
+{\blue Uncertainty} $\bsxi$: the returns of the funds over one day, so that $\bsxi^Tz$ is the return of the portfolio.
 \item
-$P$: the empirical distribution of the 2515 days of 2015--2024, so that $g^* = 11.11$ basis points (bp) per day is known; samples drawn with replacement, $J = 100$ replications.
+{\blue Cost}: a loss weighs $\lambda = 2$ times as much as a gain,
+\[
+G(z,\xi) = \max(-\xi^Tz, -\lambda\, \xi^Tz) =
+\begin{cases}
+-\xi^Tz & \text{if } \xi^Tz \geq 0 \text{ (gain)},\\
+-2\,\xi^Tz & \text{if } \xi^Tz < 0 \text{ (loss)}.
+\end{cases}
+\]
+A negative cost is a gain. The problem is a linear program with simple recourse (deck~03).
 \end{itemize}
 
-\begin{center}
-\begin{tabular}{l|rrrrr}
-$N$ & 10 & 50 & 200 & 1000 & 2000 \\
-\hline
-$\EE[v_N]$ (bp) & $-26.64$ & 1.28 & 8.29 & 10.11 & 10.76 \\
-$\EE[g(z_N^*)]$ (bp) & 29.19 & 20.02 & 13.89 & 11.53 & 11.28
-\end{tabular}
-\end{center}
-
-With $N = 10$, the SAA promises a gain, and its solutions cost more than investing everything in the fund of largest mean return (28.29 bp).
+{\blue Unit.} Daily returns are small numbers; they are expressed in {\red basis points} (bp), the usual unit in finance: 1 bp $= 0.01\% = 10^{-4}$. A return of 5 bp per day is about 13\% per year.
 
 \end{frame}
 
 \begin{frame}
-\frametitle{Example: validation and selection}
+\frametitle{Example: a problem whose solution is known}
+\small
 
-Candidate $\hat{z}$: an SAA solution with $N = 200$; validation sample of size $M = 100\,000$.
+The limits of the SAA can only be measured on a problem whose true solution is known.
+We therefore {\blue choose} $P$: the empirical distribution of the 2515 trading days of 2015--2024.
 \begin{itemize}
 \item
-Upper estimate $U_M = 12.02 \pm 0.42$ bp, for a true value $g(\hat{z}) = 11.79$ bp.
+The true objective $g(z)$ is an average over 2515 scenarios: it is computed exactly, and the true problem is solved as a linear program.
 \item
-Lower estimate $L_J = 8.29 \pm 0.88$ bp, for $g^* = 11.11$ bp.
+$g^* = 11.11$ bp per day, with $z^*$: 70\% of Treasury bonds, 23\% of US stocks, 7\% of gold. The optimal cost is positive: losses counting twice, they outweigh the gains for every portfolio.
 \item
-Estimated gap 3.73 bp, true gap 0.68 bp: the bias of the lower bound, $g^* - \EE[v_N] = 2.82$ bp, dominates.
+Benchmarks: investing everything in the fund of largest mean return, the solution of the mean-value problem, costs 28.29 bp; equal weights cost 18.01 bp.
+\item
+A sample is $N$ days drawn from $P$, i.e. from the 2515 days, with replacement.
 \end{itemize}
+
+\mbox{}
+
+The problem is {\red noisy}: over one day, the mean return of a fund (at most 5.5 bp) is small compared with its standard deviation (from 42 to 131 bp). A few days say little about $P$.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Example: what the SAA promises, what it delivers}
+\small
+
+For each $N$, $J = 100$ independent samples give 100 SAA problems, with optimal values $v_N$ (the cost the SAA {\blue promises}) and solutions $z_N^*$, of true cost $g(z_N^*)$ (what they {\red deliver}), computed exactly. Averages over the 100 replications, in bp per day:
+
+\begin{columns}[c]
+\begin{column}{0.47\textwidth}
+\centering\footnotesize
+\begin{tabular}{r|rr}
+$N$ & $\EE[v_N]$ & $\EE[g(z_N^*)]$ \\
+\hline
+10 & $-26.64$ & 29.19 \\
+20 & $-11.36$ & 25.40 \\
+50 & 1.28 & 20.02 \\
+100 & 6.35 & 16.38 \\
+200 & 8.29 & 13.89 \\
+500 & 9.51 & 12.09 \\
+1000 & 10.11 & 11.53 \\
+2000 & 10.76 & 11.28 \\
+\hline
+$g^*$ & \multicolumn{2}{c}{11.11}
+\end{tabular}
+\end{column}
+\begin{column}{0.51\textwidth}
+\centering
+\begin{tikzpicture}[x=2.1cm, y=0.047cm, >=latex]
+  \draw[->] (0.85,-32) -- (3.55,-32) node[below] {\scriptsize $N$};
+  \draw[->] (0.85,-32) -- (0.85,36) node[above] {\scriptsize bp};
+  \foreach \x/\l in {1/10, 2/100, 3/1000} {
+    \draw (\x,-32) -- (\x,-33.5) node[below] {\scriptsize \l};
+  }
+  \foreach \y in {-20, 0, 20} {
+    \draw (0.85,\y) -- (0.81,\y) node[left] {\scriptsize $\y$};
+  }
+  \draw[gray!60] (0.85,0) -- (3.45,0);
+  \draw[dashed] (0.85,11.11) -- (3.45,11.11) node[right] {\scriptsize $g^*$};
+  \draw[thick, blue] plot[mark=*, mark size=1.3pt] coordinates
+    {(1,-26.64) (1.301,-11.36) (1.699,1.28) (2,6.35) (2.301,8.29) (2.699,9.51) (3,10.11) (3.301,10.76)};
+  \draw[thick, red] plot[mark=square*, mark size=1.3pt] coordinates
+    {(1,29.19) (1.301,25.40) (1.699,20.02) (2,16.38) (2.301,13.89) (2.699,12.09) (3,11.53) (3.301,11.28)};
+  \node[red, right] at (1.35,27) {\scriptsize delivered, $\EE[g(z_N^*)]$};
+  \node[blue, right] at (1.45,-14) {\scriptsize promised, $\EE[v_N]$};
+\end{tikzpicture}
+\end{column}
+\end{columns}
 
 \smallskip
 
-Selection among the $J = 100$ candidates, whose true values average 13.89 bp and reach 27.86 bp:
+With $N = 10$, the SAA promises a gain, and its solutions cost more than the mean-value solution (28.29 bp): on ten days, the SAA invests in the funds that happened to do well.
+Both curves converge to $g^*$, slowly: with $N = 2000$, the bias is still 0.35 bp.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Example: validating a candidate}
+\small
+
+In practice, $g$ is unknown: neither $g^*$ nor $g(z_N^*)$ can be computed, and the two estimators of the slide ``Out-of-sample validation'' replace them.
+Candidate $\hat{z}$: the solution of one SAA with $N = 200$. Intervals at the 95\% level.
+\begin{itemize}
+\item
+{\red Upper estimate}: on a validation sample of $M = 100\,000$ days, $U_M = 12.02 \pm 0.42$ bp. The true cost of the candidate, $g(\hat{z}) = 11.79$ bp, is in the interval.
+\item
+{\blue Lower estimate}: the average of the $J = 100$ optimal values, $L_J = 8.29 \pm 0.88$ bp. It is indeed below $g^* = 11.11$ bp.
+\item
+{\blue Estimated gap}: $U_M - L_J = 3.73$ bp. The true gap of the candidate is $g(\hat{z}) - g^* = 0.68$ bp.
+\end{itemize}
+
+\mbox{}
+
+The estimate is five times too large: it also contains the bias of the lower bound, $g^* - \EE[v_N] = 2.82$ bp.
+The error is on the safe side, the candidate being better than certified; but with small samples, a good solution cannot be recognized as such.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Example: selecting a candidate}
+\small
+
+The 100 SAA problems with $N = 200$ give 100 candidates, whose true costs average 13.89 bp and reach 27.86 bp.
+All are evaluated on the same validation sample, and the one with the smallest estimated cost is selected.
 \begin{center}
-\begin{tabular}{r|rrr}
-validation size & estimate of the selected & fresh estimate & true value \\
+\begin{tabular}{r|ccc}
+validation & estimated cost & its cost on a & its true \\
+size & of the selected candidate & fresh sample & cost \\
 \hline
 100 & $-1.51$ & 15.71 & 15.40 \\
 $100\,000$ & 11.28 & 11.32 & 11.12
 \end{tabular}
 \end{center}
-
-With 100 validation days, the winner is a poor candidate whose estimate even promises a gain: only the fresh sample reveals it.
+\begin{itemize}
+\item
+With $100\,000$ validation days, the selected candidate is almost optimal (11.12 bp for $g^* = 11.11$ bp), and the three columns agree.
+\item
+With 100 validation days, the winner is a poor candidate, and its estimated cost even promises a gain: the smallest of 100 imprecise estimates is very optimistic. This is the overfitting of the SAA again: the selection minimizes a sample average over the 100 candidates, as the SAA does over $S$.
+\item
+Only a fresh sample, independent of the selection, reveals the quality of the winner.
+\end{itemize}
 
 \end{frame}
 
