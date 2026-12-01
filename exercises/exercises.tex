@@ -964,6 +964,77 @@ the new incumbent, but we already know it is not the answer and must keep going.
 \end{solution}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Chance constraints}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{exercise}
+(Deck~05.) In a minimization problem, the chance constraint
+$P[G(x, \bsxi) \leq 0] \geq 1 - \alpha$ is replaced by
+\[
+\mathrm{CVaR}(G(x, \bsxi); 1 - \alpha) \leq 0,
+\]
+where $G(\cdot, \xi)$ is convex for every $\xi$, and $G(x, \bsxi)$ has a
+continuous distribution for every $x$.
+\begin{enumerate}[(a)]
+\item
+Compare the two feasible sets: is the new constraint equivalent to the chance
+constraint, a relaxation of it, or a restriction of it?
+\item
+How does the optimal value of the new problem compare with the optimal value of
+the chance-constrained problem?
+\item
+Let $Z = G(x, \bsxi)$ be uniform on $[-19, 1]$ for some $x$, and $\alpha = 0.05$.
+Which of the two constraints does $x$ satisfy?
+\item
+What is gained with the new constraint?
+\end{enumerate}
+\end{exercise}
+
+\begin{solution}
+\textbf{(a)} A restriction. The chance constraint says that the
+$(1 - \alpha)$-quantile of $G(x, \bsxi)$, its value-at-risk, is nonpositive:
+\[
+P[G(x, \bsxi) \leq 0] \geq 1 - \alpha
+\quad \Longleftrightarrow \quad
+\mathrm{VaR}(G(x, \bsxi); 1 - \alpha) \leq 0 .
+\]
+In the continuous case, the CVaR is the mean of $G(x, \bsxi)$ beyond this
+quantile, hence $\mathrm{VaR} \leq \mathrm{CVaR}$, and
+\[
+\mathrm{CVaR}(G(x, \bsxi); 1 - \alpha) \leq 0
+\quad \Longrightarrow \quad
+\mathrm{VaR}(G(x, \bsxi); 1 - \alpha) \leq 0 .
+\]
+Every $x$ that satisfies the new constraint satisfies the chance constraint. The
+converse fails, as (c) shows: the new feasible set is smaller.
+
+\textbf{(b)} The new problem minimizes the same objective over a smaller set:
+its optimal value is greater than or equal to that of the chance-constrained
+problem. It is an upper bound, obtained with a solution that is feasible for
+the chance constraint; a relaxation would give a lower bound, with a solution
+that may violate it.
+
+\textbf{(c)} $P[Z \leq 0] = 19/20 = 0.95$: the chance constraint holds, with
+$\mathrm{VaR}(Z; 0.95) = 0$. Beyond this quantile, $Z$ is uniform on $[0, 1]$:
+$\mathrm{CVaR}(Z; 0.95) = \EE[Z \mid Z \geq 0] = 0.5 > 0$, and the CVaR constraint
+fails. The chance constraint only counts the realizations that violate
+$G \leq 0$; the CVaR also measures by how much they do.
+
+\textbf{(d)} Convexity and a control of the size of the violations. The set
+defined by a chance constraint is not convex in general, even when $G$ is
+linear in $x$. By definition of the CVaR, the new constraint holds if and only
+if, for some $\beta \in \RR$,
+\[
+\beta + \frac{1}{\alpha}\, \EE\left[ (G(x, \bsxi) - \beta)_+ \right] \leq 0,
+\]
+which is convex in $(x, \beta)$ when $G(\cdot, \xi)$ is convex; with finitely many
+scenarios and affine functions, it is a set of linear constraints. The
+distribution of $\bsxi$ is still needed: the CVaR is an expectation. The price
+is conservatism, as some decisions that satisfy the chance constraint, possibly
+cheaper, are discarded.
+\end{solution}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Multistage problems}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -1200,6 +1271,215 @@ adds the balance and the copy constraints, sets the stage cost, and returns
 $(y_{\cdot t}^+, p_t)$. The function \texttt{extensive\_form} of the same file gives
 the reference value. With costs as in (c), the nested decomposition finds the
 hedge; with costs satisfying (b), the purchases are the deficits.
+\end{solution}
+
+\begin{exercise}
+(Deck~06.) In nested decomposition, node $j$ of stage $t-1$ sends its trial
+decision $\hat{x}_{t-1,j}$ to its children $k \in \calD_t(j)$, and receives the
+optimality cut
+\[
+\theta_{t-1,j} \geq \sum_{k \in \calD_t(j)} p(k, t \mid j, t-1)
+\left( v_{t,k} - \pi_{t,k}^T T_{t-1,k} \left( x_{t-1,j} - \hat{x}_{t-1,j} \right) \right),
+\]
+where $v_{t,k}$ is the optimal value of the child $k$, solved with its current cuts.
+\begin{enumerate}[(a)]
+\item
+Explain why the cut is a minorant of the expected cost-to-go function
+$\calQ_t(\cdot, \xi_{[t-1]})$ of node $j$.
+\item
+In the $L$-shaped method, an optimality cut touches the recourse function at the
+trial point. Explain why this may fail here, and when it still holds.
+\item
+Consider three stages, with a single node per stage:
+\begin{align*}
+V_3(x_2) &= \min_{y \geq 0} \left\lbrace 2y : y \geq 1 - x_2 \right\rbrace, \\
+V_2(x_1) &= \min_{x_2} \left\lbrace x_2 + V_3(x_2) : 0 \leq x_2 \leq x_1 \right\rbrace.
+\end{align*}
+Compute $V_3$ and $V_2$. With the trial decision $\hat{x}_1 = 0$, give the cut that
+the node of stage 2 sends to the root when it only holds $\theta_2 \geq 0$, then
+the one it sends once it has received the cut of stage 3 at $\hat{x}_2 = 0$.
+Compare each with $V_2(0)$.
+\item
+What does this imply for the number of passes over the tree?
+\end{enumerate}
+\end{exercise}
+
+\begin{solution}
+\textbf{(a)} With its current cuts, the child $k$ minimizes its stage cost plus
+$\theta_{t,k}$, which underestimates its own expected cost-to-go: its optimal
+value, as a function of $x_{t-1}$, is convex and lies below $V_t(\cdot, \xi_{[t]})$.
+By linear programming duality,
+$v_{t,k} - \pi_{t,k}^T T_{t-1,k}(x_{t-1} - \hat{x}_{t-1,j})$ supports this
+approximate function at $\hat{x}_{t-1,j}$, and is therefore below $V_t$ too.
+Averaging over the children with the transition probabilities gives an affine
+function below $\calQ_t(\cdot, \xi_{[t-1]})$.
+
+\textbf{(b)} The cut touches the average of the \emph{approximate} value functions
+of the children at the trial point, where it equals $\sum_k p(k, t \mid j, t-1)\, v_{t,k}$.
+Each child is itself a master problem, and $v_{t,k} \leq V_t(\hat{x}_{t-1,j}, \xi_{[t]})$,
+with a strict inequality as long as the cuts of the child do not describe its
+expected cost-to-go at its optimal solution. The cut may thus lie strictly below
+$\calQ_t$ at the trial point. It touches $\calQ_t$ when every child is exact there,
+which is always the case at the last stage, where $\theta_{H,k} \equiv 0$: with two
+stages, the children are leaves and the cuts are those of the $L$-shaped method.
+
+\textbf{(c)} $V_3(x_2) = 2 \max\lbrace 1 - x_2, 0 \rbrace$. In stage 2, increasing
+$x_2$ up to $1$ lowers the cost at the rate $1 - 2 = -1$, and raises it beyond:
+$x_2 = \min\lbrace x_1, 1 \rbrace$ for $x_1 \geq 0$, and
+$V_2(x_1) = \max\lbrace 2 - x_1, 1 \rbrace$; in particular $V_2(0) = 2$.
+\begin{itemize}
+\item
+With $\theta_2 \geq 0$ only, the node of stage 2 solves
+$\min \lbrace x_2 + \theta_2 : 0 \leq x_2 \leq x_1,\ \theta_2 \geq 0 \rbrace$, whose
+value is $0$ for every $x_1 \geq 0$: $v_2 = 0$, the multiplier of the linking
+constraint is zero, and the cut is $\theta_1 \geq 0$. It is valid, but lies
+strictly below $V_2(0) = 2$.
+\item
+At $\hat{x}_2 = 0$, the last stage returns $v_3 = 2$ and the cut
+$\theta_2 \geq 2 - 2 x_2$, which touches $V_3$: a leaf is exact. The node of stage 2
+then solves
+$\min \lbrace x_2 + \theta_2 : 0 \leq x_2 \leq x_1,\ \theta_2 \geq 2 - 2x_2,\ \theta_2 \geq 0 \rbrace$,
+whose value is $\max\lbrace 2 - x_1, 1 \rbrace = V_2(x_1)$. At $\hat{x}_1 = 0$,
+$v_2 = 2$ and the cut is $\theta_1 \geq 2 - x_1$, which touches $V_2$ at the trial
+point.
+\end{itemize}
+
+\textbf{(d)} A cut is only as good as the approximations held by the children
+when it is computed. The exact information starts from the leaves and climbs
+one stage at a time during a backward pass, and it is only exact around the
+trial decisions of that pass: several forward and backward passes are needed,
+even when a single cut per node would suffice if the children were exact, as in
+the example.
+\end{solution}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Lagrangian methods}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{exercise}
+(Deck~08.) Consider the scenario formulation of a two-stage convex program, with
+one copy $x_s$ of the first-stage decision per scenario, the nonanticipativity
+constraints $x_s = \hat{x}$, $s = 1, \ldots, S$, and the augmented Lagrangian
+\[
+L_\rho(x, y, \hat{x}, \pi) = \sum_{s=1}^{S} p_s \left( f^1(x_s) + f^2(y_s,\xi_s)
++ \pi_s^T(x_s-\hat{x}) + \frac{\rho}{2} \| x_s-\hat{x} \|^2\right).
+\]
+\begin{enumerate}[(a)]
+\item
+Describe one iteration of the augmented Lagrangian method (method of
+multipliers), and one iteration of the progressive hedging algorithm. Explain
+the difference between the two: in each method, which constraint does the
+quadratic term seen by scenario $s$ penalize?
+\item
+Explain why the augmented Lagrangian method cannot solve its subproblem scenario
+by scenario, what progressive hedging gains by its modification, and what it
+gives up.
+\item
+Take $S = 2$ equally likely scenarios, no second stage, $x \in \RR$,
+$f^1(x_s) = \frac12 (x_s - \xi_s)^2$ in scenario $s$, with $\xi_1 = 0$ and
+$\xi_2 = 2$, $\rho = 1$ and $\pi^0 = 0$. Give the optimal solution of the problem.
+Compute two iterations of the augmented Lagrangian method, then two iterations
+of progressive hedging started from $\hat{x}^0 = 0$.
+\item
+Compare the two runs: which quantities coincide, which differ, and why?
+\end{enumerate}
+\end{exercise}
+
+\begin{solution}
+\textbf{(a)} Both methods update the multipliers in the same way,
+$\pi_s \leftarrow \pi_s + \rho\,(x_s - \hat{x})$. They differ in the constraint
+that the quadratic term penalizes during the minimization that precedes the
+update.
+\begin{itemize}
+\item
+The augmented Lagrangian method minimizes $L_\rho(\cdot, \cdot, \cdot, \pi^{\nu})$
+\emph{jointly} over the copies $(x_s, y_s)$, $s = 1, \ldots, S$, each feasible for
+its scenario, and the nonanticipative variable $\hat{x}$. At the minimum,
+$\hat{x}$ is the mean of the copies being computed, $\hat{x} = \sum_k p_k x_k$,
+since $\sum_s p_s \pi_s^{\nu} = 0$: the term
+$\frac{\rho}{2} \| x_s - \sum_k p_k x_k \|^2$ penalizes the violation of the
+\emph{true} nonanticipativity constraint, the disagreement of the copies with
+one another.
+\item
+Progressive hedging fixes $\hat{x} = \hat{x}^{\nu}$, the mean of the copies of the
+\emph{previous} iteration, and minimizes in the copies only. The term
+$\frac{\rho}{2} \| x_s - \hat{x}^{\nu} \|^2$ penalizes the violation of
+$x_s = \hat{x}^{\nu}$, which is only an approximation of the nonanticipativity
+constraint: the copies are pulled towards a given point, an estimate of the
+common decision, and not towards one another. The estimate is then corrected,
+$\hat{x}^{\nu+1} = \sum_s p_s x_s^{\nu+1}$, and $\pi$ is updated at once. Only the
+quadratic term is approximated: the update of $\pi$ uses the true residual
+$x_s^{\nu+1} - \hat{x}^{\nu+1}$, the deviation of the copy from the new mean, and
+not $x_s^{\nu+1} - \hat{x}^{\nu}$.
+\end{itemize}
+In terms of $L_\rho$, progressive hedging replaces the joint minimization by a
+single pass of alternate minimization, in the copies and then in $\hat{x}$: it
+is an inexact augmented Lagrangian method. The approximate constraint becomes
+the true one at the limit only, when $\hat{x}^{\nu}$ no longer moves.
+
+\textbf{(b)} With the true constraint, the penalty of scenario $s$ involves the
+copies of all the scenarios: expanding $\| x_s - \sum_k p_k x_k \|^2$ produces
+the products $x_s^T x_k$, and $L_\rho$ is not separable. The joint minimization
+is a single problem with all the scenarios, as large as the extensive form.
+With the approximate constraint $x_s = \hat{x}^{\nu}$, the coupling disappears:
+the reference point is a constant, $L_\rho$ is a sum of $S$ terms, each involving
+one scenario, and progressive hedging solves $S$ independent problems, possibly
+in parallel, each a deterministic problem with a quadratic term. In exchange,
+the copies agree with an outdated point rather than with one another: copies
+that satisfy $x_s = \hat{x}^{\nu}$ closely may still be far from the optimal
+common decision, and more iterations may be needed. The convergence is no
+longer that of the method of multipliers; it follows from the contraction of
+the pair $(\hat{x}^{\nu}, \pi^{\nu})$ around a saddle point (Rockafellar and
+Wets, 1991).
+
+\textbf{(c)} The problem is
+$\min_x \frac12 \cdot \frac12 x^2 + \frac12 \cdot \frac12 (x - 2)^2$, whose
+derivative $x - 1$ vanishes at $x^* = 1$. The optimal multipliers cancel the
+derivative of each scenario at $x^*$: $\pi_s^* = \xi_s - 1$, i.e.,
+$\pi^* = (-1, 1)$.
+
+With $\hat{x}$ fixed, scenario $s$ minimizes
+$\frac12 (x_s - \xi_s)^2 + \pi_s x_s + \frac12 (x_s - \hat{x})^2$; setting the
+derivative to zero gives
+\[
+x_s = \frac{\xi_s - \pi_s + \hat{x}}{2}.
+\]
+\emph{Augmented Lagrangian.} The joint minimum also requires $\hat{x}$ to be the
+mean of the copies: $\hat{x} = \frac12 (1 + \hat{x})$, since the multipliers have
+a zero mean, hence $\hat{x} = 1$ at every iteration.
+\begin{center}
+\begin{tabular}{c|cc|c|cc}
+$\nu$ & $x_1^{\nu}$ & $x_2^{\nu}$ & $\hat{x}^{\nu}$ & $\pi_1^{\nu}$ & $\pi_2^{\nu}$ \\
+\hline
+$1$ & $\frac12$ & $\frac32$ & $1$ & $-\frac12$ & $\frac12$ \\
+$2$ & $\frac34$ & $\frac54$ & $1$ & $-\frac34$ & $\frac34$
+\end{tabular}
+\end{center}
+\emph{Progressive hedging.} The copies use the previous $\hat{x}$, starting from
+$\hat{x}^0 = 0$, and $\hat{x}^{\nu+1}$ is their mean.
+\begin{center}
+\begin{tabular}{c|cc|c|cc}
+$\nu$ & $x_1^{\nu}$ & $x_2^{\nu}$ & $\hat{x}^{\nu}$ & $\pi_1^{\nu}$ & $\pi_2^{\nu}$ \\
+\hline
+$1$ & $0$ & $1$ & $\frac12$ & $-\frac12$ & $\frac12$ \\
+$2$ & $\frac12$ & $1$ & $\frac34$ & $-\frac34$ & $\frac34$
+\end{tabular}
+\end{center}
+
+\textbf{(d)} The multipliers coincide. In both methods the residual is
+$x_s - \hat{x} = \frac12 (\xi_s - 1 - \pi_s)$, because $\hat{x}$ shifts all the
+copies by the same amount: the distance from $\pi^{\nu}$ to $\pi^*$ is halved at
+each iteration. The difference lies in $\hat{x}$. The augmented Lagrangian method
+penalizes the true constraint: its copies are pulled towards their own mean,
+which is the optimal $\hat{x} = 1$ from the first joint minimization, and only
+the multipliers remain to converge. Progressive hedging penalizes the distance
+to $\hat{x}^{\nu}$: at the first iteration, its copies are pulled towards
+$\hat{x}^0 = 0$, a poor estimate of the common decision, and
+$\hat{x}^{\nu+1} = \frac12 (1 + \hat{x}^{\nu})$ lags behind, its distance to $x^*$
+being only halved at each iteration. The same multipliers are
+obtained here because the scenarios have the same curvature; in general, both
+$\hat{x}$ and $\pi$ differ, and progressive hedging trades a slower progress per
+iteration for subproblems that involve a single scenario.
 \end{solution}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
