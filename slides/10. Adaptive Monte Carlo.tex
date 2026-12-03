@@ -40,11 +40,10 @@
 \def\bepsilon{\boldsymbol\epsilon}
 \def\bomega{\boldsymbol\omega}
 
-\def\cB{\mathcal{B}}
-
 \def\aff{\operatorname{aff}}
 
 \usepackage{tcolorbox}
+\usepackage{array}
 \tcbuselibrary{theorems}
 
 \newcommand{\tim}[1]{\;\; \mbox{#1} \;\;}
@@ -71,9 +70,9 @@ As in deck~09, we consider the stochastic problem
 where
 \begin{itemize}
 	\item
-	$S$ is a compact subset of $\rit^m$, and $G: \rit^m \times \rit^k \rightarrow \rit$;
+	$S$ is a compact subset of $\rit^m$, and $G: \rit^m \times \rit^r \rightarrow \rit$;
 	\item
-	$\bsxi$ is a random vector defined on $( \Xi, \mathcal{F}, P )$, with values in $\rit^k$.
+	$\bsxi$ is a random vector with support $\Xi \subseteq \rit^r$ and distribution $P$.
 \end{itemize}
 Sample average approximation, with i.i.d. draws $\xi_1,\ldots,\xi_N$:
 \[
@@ -88,7 +87,7 @@ Deck~09: consistency as $N \rightarrow \infty$. This deck: the {\blue rate of co
 \begin{frame}
 \frametitle{Pointwise central limit theorem}
 
-If the draws are independent and identically distributed (i.i.d.) and $\sigma^2(z) = \mbox{var}(G(z,\bsxi))$ is finite, the central limit theorem gives
+If the draws are independent and identically distributed (i.i.d.) and $\sigma^2(z) = \var[G(z,\bsxi)]$ is finite, the central limit theorem gives
 \[
 \sqrt{N} [ \hat{g}_N(z) - g(z) ] \Rightarrow \cN(0, \sigma^2(z)),
 \]
@@ -137,10 +136,10 @@ $\forall\, z \in S$, $G(z,\cdot)$ is measurable.
 $\exists\, \overline{z} \in S$ such that $\EE[G(\overline{z}, \bsxi)^2] < \infty$.
 \item
 (Lipschitz continuity)
-$\exists\, K(\xi) \geq 0$ such that $\EE[K^2(\bsxi)] < \infty$ and,
+$\exists\, L(\xi) \geq 0$ such that $\EE[L^2(\bsxi)] < \infty$ and,
 $\forall\, z_1$, $z_2 \in S$ and almost every $\xi$,
 \[
-| G(z_1, \xi) - G(z_2, \xi) | \leq K(\xi) \| z_1 - z_2\|.
+| G(z_1, \xi) - G(z_2, \xi) | \leq L(\xi) \| z_1 - z_2\|.
 \]
 \end{enumerate}
 
@@ -149,9 +148,9 @@ $\forall\, z_1$, $z_2 \in S$ and almost every $\xi$,
 Consequences:
 \begin{itemize}
 \item
-$\EE[G(z, \bsxi)^2] < \infty$ for all $z \in S$, since $|G(z,\xi)| \leq |G(\overline{z},\xi)| + K(\xi) \| z - \overline{z} \|$ and $S$ is bounded: $g(z)$ and $\sigma^2(z)$ are finite everywhere on $S$;
+$\EE[G(z, \bsxi)^2] < \infty$ for all $z \in S$, since $|G(z,\xi)| \leq |G(\overline{z},\xi)| + L(\xi) \| z - \overline{z} \|$ and $S$ is bounded: $g(z)$ and $\sigma^2(z)$ are finite everywhere on $S$;
 \item
-$g$ and $\hat{g}_N$ are Lipschitz continuous on $S$, with constants $\EE[K(\bsxi)]$ and $\frac{1}{N}\sum_{i=1}^N K(\xi_i)$: both belong to $C(S)$.
+$g$ and, for almost every sample, $\hat{g}_N$ are Lipschitz continuous on $S$, with constants $\EE[L(\bsxi)]$ and $\frac{1}{N}\sum_{i=1}^N L(\xi_i)$: both belong to $C(S)$.
 \end{itemize}
 
 \end{frame}
@@ -164,9 +163,9 @@ Under these assumptions,
 \[
 N^{1/2} [\hat{g}_N - g] \Rightarrow Y,
 \]
-where $Y$ is a random element of $C(S)$ such that, for any $z_1,\ldots,z_k \in S$,
-$(Y(z_1),\ldots,Y(z_k)) \sim \cN(0, \Sigma)$,
-$\Sigma$ being the covariance matrix of $(G(z_1, \bsxi), \ldots, G(z_k, \bsxi))$.
+where $Y$ is a random element of $C(S)$ such that, for any $z_1,\ldots,z_q \in S$,
+$(Y(z_1),\ldots,Y(z_q)) \sim \cN(0, \Sigma)$,
+$\Sigma$ being the covariance matrix of $(G(z_1, \bsxi), \ldots, G(z_q, \bsxi))$.
 \end{theo}
 
 \begin{theo}
@@ -191,9 +190,17 @@ the optimal value of the SAA behaves asymptotically as $\hat{g}_N(z^*)$.
 
 \mbox{}
 
-If $S^*$ has several elements, the limit is a minimum of centred normal variables: it is not normal and its mean is negative in general, in agreement with the bias $\EE[v_N] \leq g^*$ of deck~09.
+If $S^*$ has several elements, the limit is a minimum of centred normal variables: in general, it is not normal and its mean is negative.
+If moreover $N^{1/2}(v_N - g^*)$ is uniformly integrable, its mean converges as well:
+\[
+\EE[v_N] - g^* = N^{-1/2}\, \EE\Big[ \min_{z \in S^*} Y(z) \Big] + o(N^{-1/2}).
+\]
+The bias $\EE[v_N] \leq g^*$ of deck~09 is thus of order $N^{-1/2}$ if $S^*$ has several elements, and negligible with respect to $N^{-1/2}$ if $S^*$ is a singleton.
 
-\mbox{}
+\end{frame}
+
+\begin{frame}
+\frametitle{Rate of convergence: consequences}
 
 These results concern global solutions and are difficult to extend to local optimization.
 The practical lesson remains:
@@ -203,6 +210,10 @@ the error of the SAA is of order $N^{-1/2}$: one more digit of accuracy requires
 \item
 the cost of one evaluation of $\hat{g}_N$, or of its derivatives, is proportional to $N$.
 \end{itemize}
+
+\mbox{}
+
+Large samples are therefore expensive, and only worth their cost close to the solution: this is the starting point of adaptive sampling.
 
 \end{frame}
 
@@ -261,7 +272,7 @@ Generate a sample-path problem with sample size $N_k$.
 Solve it to the error tolerance $\epsilon_k$ with a ``warm start'', i.e. starting from $\overline{z}_{k-1}$.
 Denote the obtained retrospective solution by $z_k$.
 \item[Step 2.]
-Compute the solution $\overline{z}_k$.
+Compute the weighted average $\overline{z}_k$ of the retrospective solutions.
 \item[Step 3.]
 Set $k \leftarrow k + 1$ and go to Step 1.
 \end{description}
@@ -286,9 +297,9 @@ The true function $g$ has a unique minimizer $z^* \in S$, at which it satisfies 
 \item
 $G(\cdot,\xi)$ is Lipschitz on $S$ with Lipschitz constant $L(\xi)$ a.s., and $\EE[L(\bsxi)] < \infty$.
 \item
-$G(\cdot,\xi)$ is continuously differentiable in a neighbourhood $\cB(z^*, \epsilon)$ of $z^*$, a.s.; $\nabla_z G(\cdot,\xi)$ is Lipschitz on it with constant $K(\xi)$, and $\EE[K^2(\bsxi)] < \infty$.
+$G(\cdot,\xi)$ is continuously differentiable in a neighbourhood $V$ of $z^*$, a.s.; $\nabla_z G(\cdot,\xi)$ is Lipschitz on $V$ with constant $K(\xi)$, and $\EE[K^2(\bsxi)] < \infty$.
 \item
-$\exists\, z \in S$ such that $\EE[\|\nabla_z G(z,\bsxi)\|^2] < \infty$.
+$\exists\, z \in V$ such that $\EE[\|\nabla_z G(z,\bsxi)\|^2] < \infty$.
 \item
 The sample function $\hat{g}_N$ has a unique minimizer $z_N^*$ a.s.
 \item
@@ -334,7 +345,7 @@ as $k \rightarrow \infty$, where $C_k = \sum^k_{i = 1} Q_iN_i$ is the total amou
 
 \medskip
 
-In other terms, the error $\| z_k - z^* \|$ is of order $C_k^{-1/2}$, where $C_k$ counts the evaluations of $G$.
+In other words, the error $\| z_k - z^* \|$ is of order $C_k^{-1/2}$, where $C_k$ counts the evaluations of $G$.
 This is the best rate that can be expected: a single evaluation of $\hat{g}_N$ costs $N$ evaluations of $G$ for an error of order $N^{-1/2}$. It is also the rate of the stochastic approximation methods (deck~11).
 
 \end{frame}
@@ -385,60 +396,33 @@ This is the basic trust-region algorithm ({\tt BTR}) of Conn, Gould and Toint (2
 \begin{frame}
 \frametitle{Accuracy estimation}
 
-\begin{itemize}
-	\item 
 Since the sample is generated beforehand, $\hat{g}_N$ is a deterministic function, well defined for each $N \leq N_{\max}$, and as smooth as $G(\cdot, \xi)$.
-\item
-Let $\delta \in (0,1)$ be a confidence level, and $\alpha_{\delta}$ the associated quantile of the $\cN(0,1)$ distribution:
-$$
-P [ -\alpha_{\delta} \leq Y \leq \alpha_{\delta} ] = \delta,
-$$
-where $Y \sim \cN(0,1)$, i.e. $\alpha_\delta = \Phi^{-1}\left(\frac{1+\delta}{2}\right)$. Typically, $\alpha_{0.9} \approx 1.64$ or $\alpha_{0.95} \approx 1.96$.
-\item
-From the central limit theorem (background notes), for $N$ large enough, $g(z) - \hat{g}_N(z)$ approximately follows the distribution
-\[
-\cN \left( 0, \frac{\sigma^2(z)}{N} \right).
-\]
-\item
-Approximate confidence interval of level $\delta$ for $g(z)$:
-\[
-[\hat{g}_N(z) - \epsilon_{\delta}^N(z),\ \hat{g}_N(z) + \epsilon_{\delta}^N(z)].
-\]
-\end{itemize}
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Accuracy estimation (cont'd)}
-
-The radius $\epsilon_{\delta}^N(z)$ is given by
-\[
-\epsilon_{\delta}^N(z) = \alpha_{\delta} \frac{\sigma(z)}{\sqrt{N}}.
-\]
 
 \mbox{}
 
-In practice, we do not know $\sigma^2(z)$, but we can use its estimator
+By the pointwise central limit theorem, for $N$ large enough, $g(z) - \hat{g}_N(z)$ approximately follows $\cN(0, \sigma^2(z)/N)$.
+For a confidence level $\delta \in (0,1)$, an approximate confidence interval for $g(z)$ is $[\hat{g}_N(z) - \epsilon_{\delta}^N(z),\ \hat{g}_N(z) + \epsilon_{\delta}^N(z)]$, with
 \[
-\hat{\sigma}^2_N(z) = \frac{1}{N-1}\sum_{i = 1}^N ( G(z,\xi_i) -
-\hat{g}_N(z))^2,
+\epsilon_{\delta}^N(z) = \alpha_{\delta} \frac{\hat{\sigma}_N(z)}{\sqrt{N}}, \qquad
+\hat{\sigma}^2_N(z) = \frac{1}{N-1}\sum_{i = 1}^N \big( G(z,\xi_i) - \hat{g}_N(z) \big)^2,
 \]
-and $\epsilon_{\delta}^N(z)$ denotes from now on the radius computed with $\hat{\sigma}_N(z)$.
+and $\alpha_\delta = \Phi^{-1}\big(\frac{1+\delta}{2}\big)$, where $\Phi$ is the cdf of $\cN(0,1)$.
+For $\delta = 1-\alpha$, $\alpha_\delta$ is the quantile $\Phi^{-1}(1-\frac{\alpha}{2})$ of the validation intervals of deck~09; $\alpha_{0.9} \approx 1.64$, $\alpha_{0.95} \approx 1.96$.
 
 \mbox{}
 
-$\epsilon_{\delta}^N(z)$ measures how well $\hat{g}_N(z)$ approximates $g(z)$.
+The {\blue accuracy} $\epsilon_{\delta}^N(z)$ measures how well $\hat{g}_N(z)$ approximates $g(z)$.
 It costs almost nothing once the terms $G(z, \xi_i)$ of $\hat{g}_N(z)$ are available.
 
 \end{frame}
 
 \begin{frame}
-\frametitle{Basic principles}
+\frametitle{Dynamic accuracy: principles}
 
 The decrease predicted by the model, $\Delta m_k = m_k(z_k) - m_k(z_k + s_k)$, is compared to the accuracy $\epsilon_{\delta}^{N_k}(z_k)$ of the objective function.
 \begin{itemize}
 \item
-If the predicted decrease is large with respect to the accuracy, a less accurate approximation would have led to the same step: we can {\blue reduce the sample size}.
+If the predicted decrease is large with respect to the accuracy, a less accurate approximation is enough to make progress: we can {\blue reduce the sample size}.
 \item
 If the predicted decrease is small with respect to the accuracy, it cannot be distinguished from the sampling noise: we {\blue increase the sample size}.
 \item
@@ -450,205 +434,58 @@ The final iterations are performed with $N_{\max}$ draws: the algorithm solves t
 \end{frame}
 
 \begin{frame}
-\frametitle{Algorithm BTRDA (Bastin, Cirillo, Toint, 2006)}
+\frametitle{Algorithm BTRDA (Bastin, Cirillo and Toint, 2006)}
 
-(Basic) trust-region algorithm with dynamic accuracy.
-
-\mbox{}
-
-\begin{description}
-\item[Step 0. Initialization.]
-Choose an initial point $z_0$, an initial trust-region radius $\Delta_0$, and constants $0 < \eta_1 \leq
-\eta_2 < 1$ (for instance, $\eta_1 = 0.01$ and $\eta_2 = 0.75$) and $0 < \gamma_1 \leq \gamma_2 < 1$.
-Set a minimum sample size $N^0_{\min}$ and a sample size
-$N_0$ satisfying $\| \nabla \hat{g}_{N_0} (z_0) \| \ne 0$ if $\epsilon_{\delta}^{N_0}(z_0) \ne
-0$, except if $N_0 = N_{\max}$.
-Compute $\hat{g}_{N_0}(z_0)$ and set $k = 0$, $t = 0$.
-\item[Step 1. Stopping test.]
-Stop if $\| \nabla \hat{g}_{N_{k}}(z_{k})\| = 0$ and either
-$N_k = N_{\max}$ or $\epsilon_{\delta}^{N_k}(z_k) = 0$.
-Otherwise, go to Step 2.
-\item[Step 2. Model definition.]
-Define a model $m_k^{N_k}$ of $\hat{g}_{N_k}$ in the trust region $\mathcal{B}_k$.
-\end{description}
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Algorithm BTRDA (cont'd)}
-
-\begin{description}
-\item[Step 3. Step computation.]
-Compute a step $s_k$ that sufficiently reduces $m_k^{N_k}$ and such that $z_k + s_k \in \mathcal{B}_k$.
-Set
-\[ \Delta m_k^{N_k} = m_k^{N_k}(z_k) - m_k^{N_k}(z_k+s_k). \]
-Compute a candidate sample size $N^{+}$ (see below), and set $N^- = N_k$.
-\item[Step 4. Comparison of decreases.]
-Compute $\hat{g}_{N^+} (z_k + s_k)$ and
-\[
-\rho_k = \frac{\hat{g}_{N_k}(z_k) - \hat{g}_{N^+}(z_k+s_k)}
-{\Delta m_k^{N_k}}.
-\]
-\item[Step 5. Sample size update.]
-If $\rho_k < \eta_1$ and $N_k \ne N^+$, modify $N^-$ or the candidate sample size $N^+$ in order to take account of variance differences (see below).
-Update $\rho_k$.
-\end{description}
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Algorithm BTRDA (cont'd)}
-
-\begin{description}
-\item[Step 6. Candidate iterate acceptance.]
-If $\rho_k < \eta_1$, define $z_{k+1} = z_k$, $N_{k+1} = N^-$.
-Otherwise, define $z_{k+1} = z_k + s_k$, set $N_{k+1} = N^+$ and increment $t$.
-
-\mbox{}
-
-If $N_{k+1} \ne N_{\max}$, $\| \nabla \hat{g}_{N_{k+1}}(z_{k+1})\| = 0$, and
-$\epsilon_{\delta}^{N_{k+1}}(z_{k+1}) \ne 0$, increase $N_{k+1}$ to some size less than or equal to $N_{\max}$ such that $\| \nabla \hat{g}_{N_{k+1}}(z_{k+1})\| \ne 0$ if $N_{k+1} \ne N_{\max}$, and compute $\hat{g}_{N_{k+1}}(z_{k+1})$.
-
-\mbox{}
-
-If $N_k = N_{k+1}$ or if a sufficient decrease has been observed since the last evaluation of $\hat{g}_{N_{k+1}}$, set $N_{\min}^{k+1} = N_{\min}^k$.
-Otherwise, set $N_{\min}^{k+1} > N^k_{\min}$.
-\end{description}
-
-\mbox{}
-
-The second paragraph prevents the algorithm from stopping at a critical point of an approximation built on a subsample; the third one forces the sample size to grow when the reductions of the sample do not pay off.
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Algorithm BTRDA (cont'd)}
-
-\begin{description}
-\item[Step 7. Trust-region radius update.]
-Set
-\[
-\Delta_{k+1} \in \begin{cases}
-[\Delta_k, \infty) & \mbox{if } \rho_k \geq \eta_2, \\
-[\gamma_2 \Delta_k, \Delta_k] & \mbox{if } \rho_k \in [\eta_1, \eta_2),\\
-[\gamma_1 \Delta_k, \gamma_2 \Delta_k] & \mbox{if } \rho_k < \eta_1.
-\end{cases}
-\]
-Increment $k$ and go to Step 1.
-\end{description}
-
-\mbox{}
-
-The variable $t$ counts the successful iterations.
-
-\mbox{}
-
-The algorithms {\tt BTR} and {\tt BTRDA} coincide if we fix $N_k$ to $N_{\max}$ for all $k \geq 0$.
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Variable sample size strategy}										
-
+Basic trust-region algorithm with dynamic accuracy. At iteration $k$, from $z_k$ and $N_k$:
+\begin{enumerate}
+\item
+build a model $m_k$ of $\hat{g}_{N_k}$, compute a step $s_k$ and the predicted decrease $\Delta m_k$;
+\item
+choose a candidate sample size $N^+$ from $\Delta m_k$ and $\epsilon_\delta^{N_k}(z_k)$ (next slide);
+\item
+compute the ratio $\rho_k$ of the actual to the predicted decrease from $\hat{g}_{N_k}(z_k)$ and $\hat{g}_{N^+}(z_k + s_k)$.
+If $\rho_k < \eta_1$ and $N^+ \neq N_k$, $\rho_k$ is recomputed with the larger sample size at both points, as $\hat{g}_{N_k} - \hat{g}_{N^+}$ has nothing to do with the step;
+\item
+accept or reject the step and update the radius as in {\tt BTR}; the next sample size is $N^+$ if the step is accepted, $\max\lbrace N_k, N^+ \rbrace$ otherwise.
+\end{enumerate}
+Two safeguards:
 \begin{itemize}
-	\item 
-Before the optimization, the user chooses a maximum sample size $N_{\max}$, which sets the accuracy of the final solution.
-	\item 
-The user also chooses a minimum sample size $N^0_{\min}$, large enough for the variance estimator $\hat{\sigma}^2_N$ to be meaningful.
 \item
-Define $N_0 = \max\lbrace N^0_{\min}, 0.1N_{\max}\rbrace$ if $\| \nabla \hat{g}_{N_0}(z_0) \| \ne 0$ and $\epsilon_{\delta}^{N_0}(z_0) \ne 0$, $N_0 = N_{\max}$ otherwise.
+the algorithm does not stop at a critical point of $\hat{g}_{N_k}$ with $N_k < N_{\max}$ (unless $\epsilon_\delta^{N_k}(z_k) = 0$): the sample size is increased instead;
 \item
-The strategy uses two constants $\chi_1$, $\nu_1 \in (0,1)$, for instance $\chi_1 = 0.5$ and $\nu_1 = 0.2$.
+a minimum sample size $N^k_{\min}$ increases when the reductions of the sample size do not pay off.
 \end{itemize}
 
 \end{frame}
 
 \begin{frame}
-\frametitle{Choice of $N^+$ (Step 3)}										
+\frametitle{Choice of the sample size}
 
-Sample size required to obtain an accuracy equal to the predicted decrease, $\epsilon_\delta^{N}(z_k) = \Delta m_k^{N_k}$:
+Sample size for which the accuracy would equal the predicted decrease, and ratio of the two:
 \[
-N^s = \max \left\lbrace N^k_{\min},
-\left\lceil
-\frac{\alpha^2_{\delta}  \hat{\sigma}^2_{N_k}(z_k)}{(\Delta m_k^{N_k})^2}
-\right\rceil \right\rbrace.
+N^s = \left\lceil \frac{\alpha_\delta^2\, \hat{\sigma}^2_{N_k}(z_k)}{\Delta m_k^2} \right\rceil \approx \frac{N_k}{\tau_k^2},
+\qquad
+\tau_k = \frac{\Delta m_k}{\epsilon_\delta^{N_k}(z_k)}.
 \]
-Set
-$$
-\tau_1^k = \frac{\Delta m_k^{N_k}}{\epsilon_\delta^{N_k} (z_k)},\qquad
-\tau_2^k = \frac{N_k}{\min \lbrace N_{\max}, N^s \rbrace}.
-$$
-Set $N^+ = \max\lbrace N', N^k_{\min}\rbrace$, where
-$$
-N' =
-\begin{cases}
-	\min \left\lbrace \lceil \chi_1 N_{\max} \rceil, N^s \right\rbrace & \text{if } \tau_1^k \geq 1, \\
-	\min \left\lbrace \lceil \chi_1 N_{\max} \rceil, \lceil \tau_1^kN^s
-	\rceil  \right\rbrace &  \text{if } \tau_1^k < 1 \text{ and }
-	\tau_1^k \geq  \tau_2^k,\\
-	\lceil \chi_1 N_{\max} \rceil & \text{if }  \nu_1 \leq \tau_1^k <
-	1\text{ and }\tau_1^k < \tau_2^k,\\
-	N_{\max} & \text{if } \tau_1^k < \nu_1\text{ and }\tau_1^k < \tau_2^k.
-\end{cases}
-$$
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Choice of $N^+$: interpretation}
-
-$\tau_1^k$ compares the predicted decrease to the current accuracy; $\tau_2^k$ compares the current sample size to the size $N^s$ suggested by the predicted decrease.
-
-\begin{itemize}
-	\item 
-$\tau_1^k \geq 1$: the predicted decrease is at least as large as the estimated accuracy.
-The sample size $N^s$ is sufficient; it is moreover capped by $\lceil \chi_1 N_{\max} \rceil$.
-\item
-$\tau_1^k < 1$: the predicted decrease is smaller than the accuracy.
-However, sufficient improvements during several consecutive iterations can add up to a decrease that is significant with respect to the accuracy.
-\begin{itemize}
-\item 
-If $\tau_1^k \geq \tau_2^k$, 
-use a sample size smaller than $N^s$: an improvement of the order of $\epsilon_\delta^{N_k}(z_k)$ would be reached in approximately $\lceil 1/\tau_1^k \rceil$ iterations if $\tau_1^j$ remains similar to $\tau_1^k$ for $j$ close to $k$.
-\item
-If $\tau_1^k < \tau_2^k$, it can nevertheless be cheaper to continue to work with a smaller sample size, defined again as $\lceil \chi_1 N_{\max} \rceil$, as long as $\tau_1^k$ is greater than the threshold $\nu_1$. Below this threshold, the decrease is too small compared to the accuracy, and the full sample is used.
-\end{itemize}
-\end{itemize}
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Accuracy differences (Step 5)}
-
-If $N^+$ is not equal to $N_k$, the difference
-\[
- \hat{g}_{N_k} (z_k) - \hat{g}_{N^+} ( z_k + s_k )
-\]
-compares two different approximations of $g$: it contains the difference $\hat{g}_{N_k} - \hat{g}_{N^+}$, which has nothing to do with the step.
-This can lead to $\rho_k < \eta_1$, even if the model $m_k^{N_k}$ gives a good prediction for the sample size $N_k$.
-
-\mbox{}
-
-The ratio is then recomputed with a single sample size, the largest of the two:
 \begin{itemize}
 \item
-if $N^+ > N_k$, compute $\hat{g}_{N^+}(z_k)$, $\Delta m_k^{N^+}$ and
-$\epsilon_{\delta}^{N^+}(z_k)$;
+$\tau_k \geq 1$: the predicted decrease exceeds the accuracy, and the sample size can be {\blue reduced} to $N^s \leq N_k$.
 \item
-if $N^+ < N_k$, compute $\hat{g}_{N_k}(z_k + s_k)$.
+$\tau_k < 1$: the predicted decrease is below the accuracy, but about $1/\tau_k$ successful iterations add up to a significant decrease.
+The sample size is {\blue increased}, but only to about $\tau_k N^s \approx N_k / \tau_k$, between $N_k$ and $N^s$.
+\item
+When the predicted decrease is very small with respect to the accuracy, the full sample is used.
+Otherwise, the candidate is capped at $\lceil N_{\max}/2 \rceil$: the full sample is kept for the final iterations.
 \end{itemize}
-Set $N^-$ to $\max\lbrace N_k, N^+ \rbrace$, and
-\[
-\rho_k = \frac{\hat{g}_{N^-}(z_k) - \hat{g}_{N^-}(z_k+s_k)}{\Delta
-m_k^{N^-}}.
-\]
+
+{\footnotesize The paper turns these ideas into a rule with four cases and two constants (its Algorithm~2), and keeps $N^+$ between $N^k_{\min}$ and $N_{\max}$.}
 
 \end{frame}
 
 \begin{frame}
 \frametitle{Convergence of BTRDA}
 
-The safeguards of Step 6 allow to establish the following result.
+The two safeguards lead to the following result.
 
 \begin{theo}
 Under some regularity assumptions, if
@@ -659,13 +496,7 @@ Under some regularity assumptions, if
 for all $k$ large enough, then either the algorithm stops after a finite number of iterations with a final sample size equal to $N_{\max}$, or the number of iterations is infinite and there exists some $j$ such that $N_i = N_{\max}$ for all $i \geq j$.
 \end{theo}
 
-In both cases, the algorithm ends as the trust-region algorithm {\tt BTR} applied to $\hat{g}_{N_{\max}}$, and inherits its convergence to first-order critical points of the SAA.
-
-\mbox{}
-
-{\footnotesize Bastin, Cirillo and Toint, {\sl An adaptive Monte Carlo
-  algorithm for computing mixed logit estimators}, Computational
-Management Science 3(1), pp. 55--79, 2006.}
+In both cases, the algorithm eventually behaves as the trust-region algorithm {\tt BTR} applied to $\hat{g}_{N_{\max}}$, and inherits its convergence to first-order critical points of the SAA, under the usual sufficient decrease condition on the model.
 
 \end{frame}
 
@@ -745,10 +576,10 @@ Management Science 3(1), pp. 55--79, 2006.}
 					}
 				\end{center}
 				
-				This integral is approximated with $R$ draws $\gamma_1,\ldots,\gamma_R$, for the alternative $A_{j_i}$ observed for individual $i$:
+				This integral is approximated with $R$ draws $\gamma_{i1},\ldots,\gamma_{iR}$ for each individual $i$, for the alternative $A_{j_i}$ that $i$ is observed to choose:
 				\begin{center}
 					\colorbox{lightgray}{
-						$SP_{ij_i}^{R}(\theta) = \frac{1}{R} \sum_{r= 1}^R L_{ij_i} (\gamma_r, \theta)$
+						$SP_{ij_i}^{R}(\theta) = \frac{1}{R} \sum_{r= 1}^R L_{ij_i} (\gamma_{ir}, \theta)$
 					}
 				\end{center}
 
@@ -760,8 +591,7 @@ Management Science 3(1), pp. 55--79, 2006.}
 					}
 				\end{center}
 			
-				$\rightarrow$ suggests to consider {\blue stochastic programming}
-				techniques, the number of draws $R$ playing the role of the sample size $N$.
+				$\rightarrow$ {\blue stochastic programming} techniques apply, the number of draws $R$ per individual playing the role of the sample size $N$.
 			
 		\end{footnotesize}
 		
@@ -837,7 +667,6 @@ Management Science 3(1), pp. 55--79, 2006.}
 						{R \left( P_{ij_i} (\theta) \right)^2} }$
 				}
 			\end{center}
-			$\delta$: confidence level; $\alpha_{0.9} \approx 1.64$.
 			
 				Bias of simulation (second-order Taylor expansion of the logarithm):
 				\begin{center}
@@ -850,6 +679,7 @@ Management Science 3(1), pp. 55--79, 2006.}
 				\end{center}
 				
 				In practice, $\sigma_{ij_i}(\theta)$ and $P_{ij_i}(\theta)$ are replaced by their SAA estimators $\sigma^R_{ij_i}(\theta)$ and $SP^R_{ij_i}(\theta)$.
+				Since $|B| / \epsilon_\delta = I \epsilon_\delta / (2\alpha_\delta^2)$ and $\epsilon_\delta$ is of order $(IR)^{-1/2}$, the bias is negligible with respect to the accuracy only if $R$ is large compared to $I$.
 			
 		\end{footnotesize}
 		
@@ -894,24 +724,20 @@ Management Science 3(1), pp. 55--79, 2006.}
 \begin{frame}
 \frametitle{Example}
 
-Mode choice model: {\blue Mobidrive} data (Axhausen et al., 2002)\\
-{\red $\rightarrow$} 5799 observations;\\
-{\red $\rightarrow$} 5 alternatives;\\
-{\red $\rightarrow$} 14 parameters (3 random, normally distributed);\\
-{\red $\rightarrow$} $R_{\max} = 2000$ draws per individual.
+Mode choice model on the {\blue Mobidrive} data (Axhausen et al., 2002): 5799 observations, 5 alternatives, 14 parameters (3 random, normally distributed), $R_{\max} = 2000$ draws per individual.
 
 \begin{center}
-\begin{minipage}{0.3\linewidth}
-\includegraphics[width=\linewidth]{2000_sample_iter.pdf}
+\begin{minipage}{0.36\linewidth}
+\includegraphics[width=\linewidth,trim=45 30 30 55,clip]{2000_sample_iter.pdf}
 \end{minipage}
-\begin{minipage}{0.3\linewidth}
-\includegraphics[width=\linewidth]{2000_sample_fct.pdf}
+\begin{minipage}{0.36\linewidth}
+\includegraphics[width=\linewidth,trim=45 30 30 55,clip]{2000_sample_fct.pdf}
 \end{minipage}
 \end{center}
 
 {\footnotesize
-Left: sample size along the iterations. Right: sample size against the simulated log-likelihood, from the starting value (left) to the maximum (right).
-Most of the improvement of the objective is obtained with small samples; the full sample is only used for the final iterations, close to the maximum.}
+Left: sample size along the iterations, from $0.1 R_{\max} = 200$ draws. Right: sample size against the simulated log-likelihood, which increases from left to right along the run.
+Most of the improvement is obtained with small samples; the sample size is not monotone, and the full sample is mostly used in the final iterations.}
 
 \end{frame}
 
@@ -933,18 +759,19 @@ Most of the improvement of the objective is obtained with small samples; the ful
 
 \begin{frame}{Incremental common random numbers}    
 	\centering
-	\includegraphics[scale=0.36]{DistTo_sampleSize_CRN.PNG}
+	\includegraphics[scale=0.32]{DistTo_sampleSize_CRN.PNG}
 
 	{\footnotesize \raggedright
 	Sample size (top) and distance to the solution (bottom) along the iterations of one run.
-	While the sample remains small, the iterates settle far from the solution; the distance only decreases when the sample size grows, at the end of the run.\par}
+	With small samples, the iterates first approach the solution (distance from 43 to 10), then move away from it (distance 66, then 77) and stay far from it until iteration 65.
+	The distance falls back between iterations 65 and 82, when the sample size reaches a few thousand draws; the sample size settles at its maximum, $10^5$ draws, only at the end of the run.\par}
 \end{frame}
 
 \begin{frame}{IRN/CRN combination (ICRN)}
 	
 	\begin{enumerate}
 		\item If $N_{k+1} > N_k$,
-		draw new samples $\xi_{N_{k}+1},\ldots,\xi_{N_{k+1}}$ and set
+		draw $N_{k+1} - N_k$ new realizations $\xi_{N_{k}+1},\ldots,\xi_{N_{k+1}}$ and set
 		$$
 		\mathcal{D}_{k+1} = \mathcal{D}_k \cup \left\{ \xi_{N_{k}+1},\ldots,\xi_{N_{k+1}} \right\}.
 		$$
@@ -964,24 +791,186 @@ Most of the improvement of the objective is obtained with small samples; the ful
 \end{frame}
 
 \begin{frame}
-\frametitle{Further reading}
+\frametitle{Adaptive sampling trust-region methods after BTRDA}
+
+\begin{itemize}
+\item
+{\tt BTRDA} draws $N_{\max}$ realizations beforehand and ends with the SAA of the full sample.
+More recent methods address the true problem $\min_z g(z)$ directly: {\blue new draws} at each iteration, no $N_{\max}$, and a sample size that grows without bound as $\Delta_k \rightarrow 0$.
+\item
+Key notion: a model $m_k$ is {\blue fully linear} on $\mathcal{B}_k$ if, for all $z \in \mathcal{B}_k$,
+\[
+|g(z) - m_k(z)| \leq \kappa_{ef}\, \Delta_k^2, \qquad \|\nabla g(z) - \nabla m_k(z)\| \leq \kappa_{eg}\, \Delta_k,
+\]
+as the first-order Taylor expansion of $g$ when $\nabla g$ is Lipschitz.
+Such a model can be built from function values only, by interpolation.
+\item
+When $\|\nabla m_k(z_k)\|$ is of order $\Delta_k$, as near a critical point, the predicted decrease is of order $\Delta_k^2$.
+The estimate of the actual decrease used in $\rho_k$ must then have an error of order $\Delta_k^2$.
+With independent draws at each point, the standard error $\sigma/\sqrt{N}$ must be of order $\Delta_k^2$, and $N$ grows like $\Delta_k^{-4}$; common random numbers bring it down to $\Delta_k^{-2}$ (see below).
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{ASTRO-DF (Shashaani, Hashemi and Pasupathy, 2018)}
+
+Derivative-free trust-region method on the estimates $\bar{G}_n(z) = \frac{1}{n}\sum_{j=1}^n G(z, \xi_j)$, with new draws at each point; ratio test and radius update as in {\tt BTR}.
+\begin{itemize}
+\item
+{\blue Model}: interpolation of the estimates at a poised set of points of $\mathcal{B}_k$; $\Delta_k$ is shrunk, and the model rebuilt, until $\Delta_k$ is at most a multiple of $\|\nabla m_k(z_k)\|$.
+\item
+{\blue Adaptive sampling}: at each point, sample until the estimated standard error falls below a multiple of $\Delta_k^2$:
+\[
+N(z) = \max\left\lbrace \lambda_k,\ \min\left\lbrace n : \frac{\hat{\sigma}_n(z)}{\sqrt{n}} \leq \frac{\kappa_{oas}\, \Delta_k^2}{\sqrt{\lambda_k}} \right\rbrace \right\rbrace,
+\]
+where the deterministic lower bound $\lambda_k$ grows at least as fast as $k^{1+\epsilon}$, $\epsilon > 0$.
+\item
+The sample size is a stopping time: the estimates are {\red biased}, but this bias wears away.
+\end{itemize}
+{\blue Result}: if $\nabla g$ is Lipschitz and the noise has finite moments of order 8, under the usual conditions on the steps, $\Delta_k \rightarrow 0$ and $\|\nabla g(z_k)\| \rightarrow 0$ almost surely.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{STORM (Chen, Menickelly and Scheinberg, 2018)}
+
+Models and estimates are random, and need only be good {\blue with some probability}, conditionally on the past:
+\begin{itemize}
+\item
+the model $m_k$ is fully linear on $\mathcal{B}_k$ with probability at least $\alpha$;
+\item
+the estimates $\tilde{g}_k^0$ of $g(z_k)$ and $\tilde{g}_k^s$ of $g(z_k + s_k)$ satisfy, with probability at least $\beta$,
+\[
+|\tilde{g}_k^0 - g(z_k)| \leq \epsilon_F \Delta_k^2, \qquad |\tilde{g}_k^s - g(z_k+s_k)| \leq \epsilon_F \Delta_k^2.
+\]
+\end{itemize}
+The step is accepted if
+\[
+\rho_k = \frac{\tilde{g}_k^0 - \tilde{g}_k^s}{m_k(z_k) - m_k(z_k+s_k)} \geq \eta_1 \quad \text{and} \quad \|\nabla m_k(z_k)\| \geq \eta_2 \Delta_k;
+\]
+the second condition guarantees a predicted decrease of order $\Delta_k^2$, large compared to the estimation errors.
+Then $\Delta_{k+1} = \min\lbrace \gamma \Delta_k, \Delta_{\max} \rbrace$; otherwise $\Delta_{k+1} = \Delta_k / \gamma$, with $\gamma > 1$.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{STORM: sample sizes and guarantees}
+
+\begin{itemize}
+\item
+{\blue Sample sizes}: with averages of $p$ i.i.d. evaluations of variance at most $V$, the Chebyshev inequality gives an error at most $\kappa \Delta_k^2$ with probability $1 - \alpha'$ as soon as
+\[
+p \geq \frac{V}{\kappa^2 (1-\alpha') \Delta_k^4}.
+\]
+\item
+{\blue Analysis}: $\Phi_k = \nu\, g(z_k) + (1-\nu)\Delta_k^2$, $\nu \in (0,1)$, decreases in expectation; bad models and bad estimates are allowed, as long as they are not too frequent.
+\item
+{\blue Convergence}: if $\alpha$ and $\beta$ are close enough to 1 ($\alpha\beta \geq 1/2$ at least), $\sum_k \Delta_k^2 < \infty$ and $\|\nabla g(z_k)\| \rightarrow 0$ almost surely.
+\item
+{\blue Complexity}: the expected number of iterations to reach $\|\nabla g(z_k)\| \leq \epsilon$ is $O(\epsilon^{-2})$, as for deterministic trust-region methods (Blanchet, Cartis, Menickelly and Scheinberg, 2019).
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{BTRDA, ASTRO-DF and STORM}
+
+{\footnotesize
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.19\linewidth}|>{\raggedright\arraybackslash}p{0.22\linewidth}|>{\raggedright\arraybackslash}p{0.22\linewidth}|>{\raggedright\arraybackslash}p{0.24\linewidth}|}
+\hline
+ & {\tt BTRDA} & ASTRO-DF & STORM \\
+\hline
+Problem solved & SAA with $N_{\max}$ draws & true problem & true problem \\
+Draws & fixed sample, the first $N_k$ & new draws & new draws \\
+Accuracy tied to & predicted decrease $\Delta m_k$ & $\Delta_k^2$, deterministic rule & $\Delta_k^2$, with probability $\beta$ \\
+Sample size & non-monotone, at most $N_{\max}$ & unbounded, of order $\Delta_k^{-4}$ & unbounded, of order $\Delta_k^{-4}$ \\
+Derivatives & gradient of $\hat{g}_{N_k}$ & none, interpolation & estimated, or none \\
+Guarantee & critical point of the SAA & $\|\nabla g(z_k)\| \rightarrow 0$ a.s. & $\|\nabla g(z_k)\| \rightarrow 0$ a.s., $O(\epsilon^{-2})$ iterations \\
+\hline
+\end{tabular}
+\end{center}}
+
+\mbox{}
+
+{\tt BTRDA} stays within the SAA framework of deck~09 and keeps common random numbers; ASTRO-DF and STORM, in their original form, give up both for guarantees on the true problem; recent variants bring common random numbers back.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Common random numbers within an iteration}
+
+Dzahini, Shashaani and Cartis (2026, preprint): adaptive sampling as in ASTRO-DF, analysis as in STORM.
+\begin{itemize}
+\item
+The model gradient and the ratio $\rho_k$ use only {\blue differences} of estimates.
+With the same draws $\xi_1, \ldots, \xi_N$ at all the points of an iteration, the error of $\bar{G}_N(y) - \bar{G}_N(x)$ comes from $G(y, \xi) - G(x, \xi)$, of standard deviation at most $\sigma_D \|y - x\|$ if $G(\cdot, \xi)$ is Lipschitz with a square-integrable random constant.
+\item
+For $\|y - x\| \leq \Delta_k$, an error of order $\Delta_k^2$ only requires $\sigma_D \Delta_k / \sqrt{N}$ of order $\Delta_k^2$: the rule $\max\lbrace \sigma_0, \hat{\sigma}_n \rbrace / \sqrt{n} \leq \kappa_{as} \Delta_k / \sqrt{\lambda_k}$, with $\lambda_k$ of order $(\log k)^{1+\epsilon}$, gives $N$ of order $\lambda_k \Delta_k^{-2}$ instead of $\Delta_k^{-4}$.
+\item
+ASTRA-F evaluates $z_k$ and $z_k + s_k$ again on new draws, as STORM.
+ASTRA-R evaluates $z_k + s_k$ on the draws of the model, as in {\tt BTRDA}; since $z_k + s_k$ depends on these draws, the analysis needs an accuracy bound uniform over $\mathcal{B}_k$.
+\item
+For both: $\|\nabla g(z_k)\| \rightarrow 0$ a.s., $O(\epsilon^{-2})$ iterations in expectation, $O(\epsilon^{-4})$ evaluations up to a logarithmic factor, a.s. and in expectation.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Further reading: SAA and retrospective approximation}
 
 {\footnotesize
 \begin{itemize}
 \item
 A. Shapiro, D. Dentcheva and A. Ruszczy\'nski, {\sl Lectures on Stochastic Programming: Modeling and Theory}, SIAM, 2009, Chapter~5 (functional central limit theorem, asymptotics of the optimal value).
 \item
-K. Healy and L. W. Schruben, {\sl Retrospective simulation response optimization}, Proceedings of the 1991 Winter Simulation Conference, pp. 954--957.
+K. Healy and L. W. Schruben, {\sl Retrospective simulation response optimization}, Proceedings of the 1991 Winter Simulation Conference, pp. 901--906.
 \item
 H. Chen and B. W. Schmeiser, {\sl Stochastic root finding via retrospective approximation}, IIE Transactions 33(3), pp. 259--275, 2001.
 \item
 R. Pasupathy, {\sl On choosing parameters in retrospective-approximation algorithms for stochastic root finding and simulation optimization}, Operations Research 58(4), pp. 889--901, 2010.
 \item
 S. Kim, R. Pasupathy and S. G. Henderson, {\sl A guide to sample average approximation}, in M. C. Fu (ed.), Handbook of Simulation Optimization, Springer, 2015.
+\end{itemize}}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Further reading: BTRDA and mixed logit}
+
+{\footnotesize
+\begin{itemize}
+\item
+F. Bastin, C. Cirillo and Ph. L. Toint, {\sl An adaptive Monte Carlo algorithm for computing mixed logit estimators}, Computational Management Science 3(1), pp. 55--79, 2006.
+\item
+F. Bastin, C. Cirillo and Ph. L. Toint, {\sl Convergence theory for nonconvex stochastic programming with an application to mixed logit}, Mathematical Programming 108(2--3), pp. 207--234, 2006.
+\item
+R. Y. Rubinstein and A. Shapiro, {\sl Discrete Event Systems: Sensitivity Analysis and Stochastic Optimization by the Score Function Method}, Wiley, 1993.
+\item
+K. W. Axhausen, A. Zimmermann, S. Sch\"onfelder, G. Rindsf\"user and T. Haupt, {\sl Observing the rhythms of daily life: a six-week travel diary}, Transportation 29(2), pp. 95--124, 2002 (Mobidrive data).
+\end{itemize}}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Further reading: trust-region methods}
+
+{\footnotesize
+\begin{itemize}
 \item
 A. R. Conn, N. I. M. Gould and Ph. L. Toint, {\sl Trust-Region Methods}, SIAM, 2000.
 \item
-F. Bastin, C. Cirillo and Ph. L. Toint, {\sl An adaptive Monte Carlo algorithm for computing mixed logit estimators}, Computational Management Science 3(1), pp. 55--79, 2006.
+S. Shashaani, F. S. Hashemi and R. Pasupathy, {\sl ASTRO-DF: a class of adaptive sampling trust-region algorithms for derivative-free stochastic optimization}, SIAM Journal on Optimization 28(4), pp. 3145--3176, 2018.
+\item
+R. Chen, M. Menickelly and K. Scheinberg, {\sl Stochastic optimization using a trust-region method and random models}, Mathematical Programming 169(2), pp. 447--487, 2018.
+\item
+J. Blanchet, C. Cartis, M. Menickelly and K. Scheinberg, {\sl Convergence rate analysis of a stochastic trust-region method via supermartingales}, INFORMS Journal on Optimization 1(2), pp. 92--119, 2019.
+\item
+Y. Ha, S. Shashaani and R. Pasupathy, {\sl Complexity of zeroth- and first-order stochastic trust-region algorithms}, SIAM Journal on Optimization 35(3), pp. 2098--2127, 2025.
+\item
+K. J. Dzahini, S. Shashaani and C. Cartis, {\sl Sample complexity and scalability of adaptive-sampling trust-region methods for zeroth-order stochastic optimization --- Part~I: common random numbers meet supermartingales}, preprint, arXiv:2611.10296, 2026.
 \end{itemize}}
 
 \end{frame}
