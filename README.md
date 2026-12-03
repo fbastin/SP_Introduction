@@ -63,6 +63,7 @@ SP_Introduction/
     ├── progressive_hedging.ipynb             # Progressive hedging step by step: farmer (two stages), financial planning tree (multistage) (deck 08)
     ├── SDDP_hydro.ipynb                      # SDDP.jl: FAST, the instance of SDDP_from_scratch, an infinite horizon (deck 07)
     ├── SDDP_theory_intro.ipynb               # SDDP from scratch, the SDDP.jl tutorial of O. Dowson (MPL 2.0): Kelley, policy graphs, infinite horizon (deck 07)
+    ├── stochastic_gradient.ipynb             # Robbins-Monro, Polyak-Ruppert averaging, the theorems of Bottou-Curtis-Nocedal measured, noise reduction, second-order methods (deck 11)
     ├── simulation_callcenter.ipynb           # Call-centre simulation (deck 12)
     ├── simulation_portfolio.ipynb            # Portfolio simulation (decks 10, 12)
     ├── StochasticPrograms/                   # Julia project (fork of StochasticPrograms.jl): Farmer and L-shaped examples, and newsvendor.ipynb
