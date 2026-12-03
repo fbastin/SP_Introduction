@@ -1,61 +1,41 @@
+% Compilé avec pdflatex (make)
 \documentclass[usepdftitle=false, aspectratio=169]{beamer}
-
 
 \usepackage[utf8]{inputenc}
 \usetheme{Singapore}
 \usepackage{xcolor}
 \setbeamertemplate{footline}[frame number]
 
+\usepackage{amsmath,amssymb}
+\usepackage{array}
+
 \usepackage{algorithmicx}
 \usepackage{algpseudocode}
 
 \usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.17}
 
-%\usepackage{mathlist}
-
-\usepackage{amsmath,amssymb,amsthm}
-
-\newtheorem{defi}{Definition}
-\newtheorem{theo}{Theorem}
-\newtheorem{coro}{Corollary}
-\newtheorem{lem}{Lemma}
-
-%\usepackage{epic,eepic}
-%\usepackage{pstricks, pst-tree}
-
 \usepackage{times}
-
-\usepackage{ulem}
-%\usepackage{crayola}
-
-\usepackage{listings}
-%\topmargin=-0.6in
-\lstloadlanguages{C++}
-\lstset{language=C++}
-%%}
-
-%\usepackage{gnuplottex}
-% This variables allows to conditional generate the Gnuplot figures.
-%\def \gnuplotx {Generate the figures}
-
-\usepackage{graphicx}
-\usepackage{epstopdf}
 
 \setbeamercovered{dynamic}
 
 \input{../sty/macros}
 
-\def\bepsilon{\boldsymbol\epsilon}
-\def\bomega{\boldsymbol\xi}
-\def\aff{\operatorname{aff}}
+% Small plot for the convexity examples: #1 expression, #2 title, #3 domain.
+\newcommand{\convexplot}[3]{%
+\begin{tikzpicture}
+\begin{axis}[width=2.9cm, height=2.5cm, axis lines=middle, ticks=none,
+  domain=#3, samples=80, title={\scriptsize #2}, title style={yshift=-4pt},
+  enlargelimits=0.05]
+\addplot[blue, thick] {#1};
+\end{axis}
+\end{tikzpicture}}
 
-\newcommand{\tim}[1]{\;\; \mbox{#1} \;\;}
+\title[SGD]{Stochastic programming\\Stochastic gradient descent}
 
-\title[SA vs SAA]{Stochastic optimization\\Stochastic gradient descent}
-
-\author[Fabian Bastin]{Fabian Bastin (\url{fabian.bastin@umontreal.ca}) \\ Université de Montréal -- CIRRELT -- IVADO}
+\author[Fabian Bastin]{Fabian Bastin \\ \url{fabian.bastin@umontreal.ca} \\ Université de Montréal -- CIRRELT -- IVADO}
 
 \date{}
 
@@ -68,151 +48,104 @@
 \begin{frame}
 \frametitle{Motivation}
 
-The recent years have seen a huge success of machine learning, and a renewed interest in the stochastic gradient algorithm, and the development of numerous variants.
+Decks~09 and~10 replace the true program by sample average approximations: a sample is drawn, then a deterministic problem is solved.
 
-\mbox{}
+\medskip
 
-The stochastic gradient algorithm is a special case of the stochastic approximation method, which was first introduced in 1951, and can be seen as an alternative to the sample-path approach.
+{\red Stochastic approximation} (SA), introduced by Robbins and Monro (1951), follows another path: each iteration draws {\blue new realizations} of $\bsxi$ and uses them once, to move the current iterate (independent random numbers, deck~10).
 
-\mbox{}
+\medskip
 
-The first part of these slides is based on
-S. Bhatnagar, H.L. Prasad, L.A. Prashanth, ``Stochastic Recursive Algorithms for Optimization
-Simultaneous Perturbation Methods'', Springer-Verlag, 2013.
+Its simplest instance, the {\red stochastic gradient} (SG) method, also called stochastic gradient descent (SGD), is the workhorse of machine learning; this success has renewed the interest in the method and produced numerous variants.
 
-\end{frame}
+\medskip
 
-\begin{frame}
-\frametitle{Robbins–Monro algorithm}
-
-Introduced in 1951, initially as a root-finding problem.
-
-\mbox{}
-
-It extends easily to unconstrained optimization, the first-order necessary condition for
-$$
-\min_{x \in \RR^d} \ f(x)
-\qquad \text{being} \qquad
-\nabla_x f(x) = 0 .
-$$
-We therefore search for a zero of the gradient of $f(x)$.
-
-\mbox{}
-
-We can also restrict the feasible domain to $\Theta \subseteq \RR^d$:
-$$
-\min_{x \in \Theta} f(x) = \EE[Y(x,\xi)]
-$$
-In this case, we have to assume that $f$ reaches its minimum in the interior of $\Theta$.
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Problem in expectation}
-
-We consider here
-$$
-f(x) = \EE[Y(x,\xi)]
-$$
-where the support of $\xi$ is $\Xi$.
-
-\mbox{}
-
-The problem to solve is
-$$
-\nabla_x \EE[Y(x,\xi)] = 0
-$$
-We assume here that we can exchange the expectation and differentiation operators, i.e.
-$$
-\nabla_x \EE[Y(x,\xi)] = \EE[\nabla_x Y(x,\xi)]
-$$
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Stochastic approximation}
-
-Also known as the \textcolor{red}{stochastic gradient descent (SGD) method}.
-
-\mbox{}
-
-\begin{algorithmic}
-\State Choose a starting point $x_1$.
-\State $k \leftarrow 1$
-\While{Stopping criteria not satisfied}
-\State Draw $\xi_k$ from $\bsxi$.
-\State Select a step length $\alpha_k$.
-\State Compute
-$$
-x_{k+1} = x_k - \alpha_k \nabla_x Y(x_k, \xi_k).
-$$
-\State $k \leftarrow k+1$
-\EndWhile
-\end{algorithmic}
-
-\mbox{}
-
-$\alpha_k$ is also called the \textcolor{red}{learning rate}.
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Assumptions}
-
-% Robbins and Monro proved[3], Theorem 2 that {\displaystyle \theta _{n}}\theta_n converges in {\displaystyle L^{2}}L^{2} (and hence also in probability) to {\displaystyle \theta }\theta , and Blum[4] later proved the convergence is actually with probability one, provided that:
-
-Assume a unique minimizer $x^*$, and
+Outline:
 \begin{enumerate}
-\item[A.1]
-$f(x)$ is continuously differentiable and its gradient is Lipschitz continuous with Lipschitz constant $L > 0$, i.e. $\forall\, x, y \in \RR^d$,
-\begin{equation}
-\| \nabla_x f(x) - \nabla_x f(y) \|_2 \leq L \| x - y \|_2
-\tag{A.1}
-\label{ass:Lipschitz}
-\end{equation}
-\item[A.2]
-The iterates remain a.s. bounded, i.e.
-\begin{equation}
-\sup_k \| x_k \| < \infty\ \text{almost surely}.
-\tag{A.2}
-\label{ass:bounds}
-\end{equation}
-\item[A.3]
-There exist scalars $M \geq 0$ and $M_V \geq 0$ s.t. $\forall\, k$,
-\begin{equation}
-\var[\nabla_x Y(x, \xi_k)] \leq M + M_V\| \nabla_x f(x_k)\|_2^2
-\tag{A.3}
-\label{ass:var}
-\end{equation}
-\item[A.4]
-The sequence $\alpha_k$, $k=1,2,\ldots$, satisfies
-\begin{equation}
-\sum_{k=0}^{\infty}\alpha_k=\infty \quad \mbox{ and } \quad \sum_{k=0}^{\infty}\alpha_k^{2} < \infty.
-\tag{A.4}
-\label{ass:steps}
-\end{equation}
+\item
+the Robbins--Monro algorithm and its stochastic gradient form;
+\item
+convergence rates of SA and SAA for a given computing budget (Kim, Pasupathy and Henderson, 2015);
+\item
+the analysis of SG by Bottou, Curtis and Nocedal (2018);
+\item
+beyond SG: noise reduction and second-order methods (same source).
 \end{enumerate}
 
 \end{frame}
 
 \begin{frame}
-\frametitle{Assumptions: notes}
+\frametitle{Framework: reminder}
+\small
+
+As in deck~09, we consider
+\[
+{\red \min_{z \in \RR^m} g(z) = \EE \left[ G(z, \bsxi) \right]},
+\]
+where $\bsxi$ is a random vector with support $\Xi \subseteq \RR^r$ and distribution $P$, and $G: \RR^m \times \RR^r \rightarrow \RR$.
+\begin{itemize}
+\item
+The problem is {\blue unconstrained}: $S = \RR^m$. With a closed convex feasible set, each step is followed by a projection on $S$ (Birge and Louveaux, 2011, section 9.3).
+\item
+$G(\cdot, \xi)$ is differentiable, and a domination assumption (\textbf{A.3} of deck~09) allows to interchange gradient and expectation:
+\[
+\nabla g(z) = \EE \left[ \nabla_z G(z, \bsxi) \right].
+\]
+Thus $\nabla_z G(z, \xi)$, computed from a {\it single} draw $\xi$, is an unbiased estimator of $\nabla g(z)$, at the cost of one {\blue sample gradient}.
+\item
+The SAA of deck~09 replaces $g$ by $\hat{g}_N(z) = \frac{1}{N} \sum_{i=1}^N G(z, \xi_i)$, with a sample drawn before the optimization.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Robbins--Monro algorithm}
+
+Introduced in 1951 for a {\blue root-finding problem}: find $z$ such that $h(z) = 0$, where
+\[
+h(z) = \EE \left[ H(z, \bsxi) \right]
+\]
+cannot be evaluated, but noisy observations $H(z, \xi)$ can.
+The recursion is
+\[
+z_{k+1} = z_k - \alpha_k H(z_k, \xi_k),
+\]
+with step lengths $\alpha_k > 0$ and independent draws $\xi_1, \xi_2, \ldots$
+
+\medskip
+
+In unconstrained optimization, a minimizer satisfies the first-order necessary condition $\nabla g(z) = 0$ (deck~09): we search a zero of the gradient, with
+\[
+H(z, \xi) = \nabla_z G(z, \xi).
+\]
+A zero of the gradient is a first-order critical point; it is a minimizer when $g$ is convex.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Stochastic gradient method}
+
+\begin{algorithmic}
+\State Choose a starting point $z_1$.
+\State $k \leftarrow 1$
+\While{the stopping criterion is not satisfied}
+\State Draw $\xi_k$ from $\bsxi$, independently of $\xi_1, \ldots, \xi_{k-1}$.
+\State Select a step length $\alpha_k > 0$.
+\State Compute
+$$
+z_{k+1} = z_k - \alpha_k \nabla_z G(z_k, \xi_k).
+$$
+\State $k \leftarrow k+1$
+\EndWhile
+\end{algorithmic}
+
+\medskip
 
 \begin{itemize}
-\item 
-In \ref{ass:var}, $\var_{\xi_k} [\nabla_x Y(x, \xi_k)]$ does not refer to the covariance matrix of $\nabla_x Y(x,  \xi_k)$.
 \item
-Variance of a random vector $g(\xi_k)$:
-\begin{align*}
-\var_{\xi_k} [g] &= \EE_{\xi_k} \left[ \left \| g - \EE_{\xi_k} [g] \right \|^2 \right] \\
-& = \EE_{\xi_k} \left[ \| g \|^2 \right] - \left\| \EE_{\xi_k} [ g ] \right\|^2.
-\end{align*}
+$\alpha_k$ is also called the {\blue gain}, or the {\red learning rate} in machine learning.
 \item
-A well-known consequence of the Lipschitz continuity assumption A.1 is
-$$
-f(x) \leq f(y) + \nabla f(y)^T ( x - y ) + \frac{L}{2} \| x - y \|^2_2,
-$$
-$\forall\, x, y \in \RR^d$.
+An iteration is very cheap: one sample gradient, and no evaluation of $G$.
 \end{itemize}
 
 \end{frame}
@@ -220,913 +153,1512 @@ $\forall\, x, y \in \RR^d$.
 \begin{frame}
 \frametitle{Step lengths}
 
-Consider the sequence of step lengths, also called \textcolor{blue}{positive gains sequence} $\{ \alpha_k \,|\, k \geq 1 \}$.
-
-\mbox{}
-
-This sequence satisfies the previous assumption in particular with
+The classical {\blue Robbins--Monro conditions} are
+\[
+\sum_{k=1}^{\infty} \alpha_k = \infty
+\qquad \text{and} \qquad
+\sum_{k=1}^{\infty} \alpha_k^2 < \infty.
+\]
 \begin{itemize}
-\item 
-$\alpha_k = \alpha/k$, given $\alpha > 0$.
-\item 
-$\alpha_k = \alpha/k^{\beta}$, $\forall\, k \geq 1$, given $\alpha > 0$ and $\beta \in (0.5, 1)$.
 \item
-$\alpha_k = \alpha(\ln k)/k$, $\forall\, k \geq 2$, given $\alpha_1 = \alpha > 0$.
+The first one lets the iterates travel arbitrarily far: $z_1$ may be far from a solution.
 \item
-$\alpha_k = \alpha/(k \ln k)$, $\forall\, k \geq 2$, given $\alpha_1 = \alpha > 0$.
+The second one makes the steps decrease fast enough for the noise to average out: if the errors $\nabla_z G(z_k, \xi_k) - \nabla g(z_k)$ have a bounded variance, their weighted sum $\sum_k \alpha_k \left( \nabla_z G(z_k, \xi_k) - \nabla g(z_k) \right)$ has a finite variance.
+\end{itemize}
+
+\medskip
+
+Examples, given $\alpha > 0$:
+\[
+\alpha_k = \frac{\alpha}{k}, \quad
+\alpha_k = \frac{\alpha}{k^{\beta}} \text{ with } \beta \in \left(\tfrac{1}{2}, 1\right], \quad
+\alpha_k = \frac{\alpha \ln k}{k} \ (k \geq 2), \quad
+\alpha_k = \frac{\alpha}{k \ln k} \ (k \geq 2).
+\]
+A {\blue constant step} violates the second condition: the iterates then reach a neighbourhood of the solution only (see below).
+
+\end{frame}
+
+\begin{frame}
+\frametitle{SG is not a descent method}
+
+Recall that $u$ is a descent direction for $g$ at $z$ if $u^T \nabla g(z) < 0$.
+\begin{itemize}
+\item
+$-\nabla_z G(z, \xi)$ need not be one: we can have $\nabla_z G(z, \xi)^T \nabla g(z) \leq 0$ with $\nabla g(z) \neq 0$, and a step can increase $g$.
+\item
+It is a descent direction {\red in expectation}: for a fixed $z$ with $\nabla g(z) \neq 0$,
+\[
+\EE \left[ - \nabla_z G(z, \bsxi)^T \nabla g(z) \right]
+= - \EE \left[ \nabla_z G(z, \bsxi) \right]^T \nabla g(z)
+= - \| \nabla g(z) \|^2 < 0.
+\]
+\item
+$g$ is never evaluated: there is no line search, and the step lengths are chosen in advance.
 \end{itemize}
 
 \end{frame}
 
 \begin{frame}
-\frametitle{Properties}
+\frametitle{Fast start, then a region of confusion}
 
+\begin{columns}[c]
+\begin{column}{0.5\textwidth}
+\small
+Example due to Bertsekas, from Bottou, Curtis and Nocedal (2018, section 3.3): $g = \frac{1}{N} \sum_{i=1}^N G(\cdot, \xi_i)$, where each $G(\cdot, \xi_i)$ is a convex quadratic with minimizer $a_i$, the $a_i$ evenly spread in $[-1, 1]$, so that $z^* = 0$.
 \begin{itemize}
-\item 
-Very cheap iteration: gradient w.r.t. just one observation. No function evaluation.
 \item
-Reminder: $d$ is a descent direction for $f$ at $x$ if
+From $z_1 \ll -1$, every sample gradient is negative: SG moves to the right {\it with certainty}.
+\item
+In $[-1, 1]$, the sample gradients disagree in sign: a step may move away from $z^*$, and progress slows down.
+\end{itemize}
+Only more complete gradient information would tell the method how to move. This behaviour, fast initial progress followed by a drastic slowdown, is typical in practice.
+\end{column}
+\begin{column}{0.48\textwidth}
+\centering
+\begin{tikzpicture}[x=1.15cm, y=0.55cm, >=latex]
+  \draw[->] (-2.6,0) -- (2.6,0) node[below] {\scriptsize $z$};
+  \foreach \a in {-1,-0.5,0,0.5,1}
+    \draw[blue, thick, domain=\a-1.25:\a+1.25, samples=40] plot (\x, {2.2*(\x-\a)*(\x-\a)});
+  \foreach \a in {-1,-0.5,0,0.5,1}
+    \draw (\a,0.08) -- (\a,-0.08);
+  \node[below] at (-1,-0.1) {\scriptsize $-1$};
+  \node[below] at (1,-0.1) {\scriptsize $1$};
+  \node[below] at (0,-0.1) {\scriptsize $z^*$};
+  \fill[red] (-2.2,0) circle (2pt);
+  \node[below, red] at (-2.2,-0.1) {\scriptsize $z_1$};
+  \draw[decorate, decoration={brace, amplitude=4pt, mirror}] (-1,-0.9) -- (1,-0.9)
+    node[midway, below=4pt] {\scriptsize region of confusion};
+\end{tikzpicture}
+\end{column}
+\end{columns}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Mini-batch and batch methods}
+\small
+
+{\blue Mini-batch}: replace $\nabla_z G(z_k, \xi_k)$ by
 $$
-d^T \nabla_x f(x) < 0
+\frac{1}{N_k} \sum_{i = 1}^{N_k} \nabla_z G(z_k, \xi_{k,i}),
 $$
-\item
-SGD is not a descent method as we can have $-\nabla_x Y(x,\xi_i)^T \EE[\nabla_x Y(x,\xi)] \geq 0$ with $\nabla_x f(x) \ne 0$.
-\item
-Descent in expectation: if $\nabla_x f(x) \ne 0$,
-\begin{align*}
-& \EE[-\nabla_x Y(x,\xi_i)^T \EE[\nabla_x Y(x,\xi)]] \\
-&= - \nabla_x \EE[Y(x,\xi_i)]^T \nabla_x \EE[Y(x,\xi)] \\
-&= - \nabla_x f(x)^T\nabla_x f(x) < 0
-\end{align*}
+with $N_k$ new draws $\xi_{k,1}, \ldots, \xi_{k,N_k}$ at iteration $k$.
+The cost per iteration is $N_k$ times larger, but
+\begin{itemize}
+	\item the variance of the estimator is divided by $N_k$;
+	\item the $N_k$ sample gradients can be computed in parallel.
 \end{itemize}
 
-%{\textstyle N(\theta )}{\textstyle N(\theta )} is uniformly bounded,
-%{\textstyle M(\theta )}{\textstyle M(\theta )} is nondecreasing,
-%{\textstyle M'(\theta ^{*})}{\textstyle M'(\theta ^{*})} exists and is positive, and
+\medskip
 
-%Complexity results
-%If {\textstyle f(\theta )}{\textstyle f(\theta )} is twice continuously differentiable, and strongly convex, and the minimizer of {\textstyle f(\theta )}{\textstyle f(\theta )} belongs to the interior of {\textstyle \Theta }{\textstyle \Theta }, then the Robbins–Monro algorithm will achieve the asymptotically optimal convergence rate, with respect to the objective function, being {\textstyle \operatorname {E} [f(\theta _{n})-f^{*}]=O(1/n)}{\textstyle \operatorname {E} [f(\theta _{n})-f^{*}]=O(1/n)}, where {\textstyle f^{*}}{\textstyle f^{*}} is the minimal value of {\textstyle f(\theta )}{\textstyle f(\theta )} over {\textstyle \theta \in \Theta }{\textstyle \theta \in \Theta }.[5][6]
-%Conversely, in the general convex case, where we lack both the assumption of smoothness and strong convexity, Nemirovski and Yudin[7] have shown that the asymptotically optimal convergence rate, with respect to the objective function values, is {\textstyle O(1/{\sqrt {n}})}{\textstyle O(1/{\sqrt {n}})}. They have also proven that this rate cannot be improved.
+{\blue Batch}: on the SAA problem of deck~09, or with a finite support of $N$ equiprobable values, $g = \hat{g}_N$ and the full gradient method is
+$$
+z_{k+1} = z_k - \alpha_k \nabla \hat{g}_N(z_k) = z_k - \frac{\alpha_k}{N} \sum_{i = 1}^{N} \nabla_z G(z_k, \xi_i).
+$$
+Often, $N$ is very large, and we prefer $N_k \ll N$.
+In machine learning, \emph{stochastic} and \emph{batch} methods are the counterparts of SA and SAA.
 
 \end{frame}
 
 \begin{frame}
-\frametitle{Mini-batch method}
+\frametitle{Asymptotic normality}
 
-Replace $\nabla_x Y(x,\xi_i)$ by
+Source: Kim, Pasupathy and Henderson (2015), section 6.1.
+
+\medskip
+
+If $g$ is smooth, has a unique global minimizer $z^*$, and $\alpha_k = a / k$ with $a > 0$ sufficiently large, then, under additional nonrestrictive conditions,
 $$
-\frac{1}{n_k} \sum_{i = 1}^{n_k} \nabla_x Y(x,\xi_i).
+\sqrt{k} \left(z_k - z^*\right) \Rightarrow \calN(0, \Lambda)
 $$
+as $k \rightarrow \infty$, for a certain $m \times m$ matrix $\Lambda$.
 
-\mbox{}
+\medskip
 
-At each iteration, we take $n_k$ new draws.
-
-\mbox{}
-
-The cost per iteration is $n_k$ times bigger, but
 \begin{itemize}
-	\item it is a better estimate of the gradient
-	\item the computation of the mini-batch can exploit parallelism
+\item
+The error of $z_k$ is of order $k^{-1/2}$, the order of a Monte Carlo estimator built from $k$ draws.
+\item
+The performance of the recursion depends heavily on the gains: the result requires $a$ above a threshold, which depends on the curvature of $g$ at $z^*$ (see the constant $\beta$ in the analysis of Bottou, Curtis and Nocedal below).
 \end{itemize}
 
 \end{frame}
 
 \begin{frame}
-\frametitle{Batch method}
+\frametitle{Stochastic boundedness}
 
-Assume for now that the support $\Xi$ is finite, of cardinality $n$. Then
+To measure how fast a sequence of random variables converges, we need a probabilistic analogue of $O(\cdot)$.
+
+\medskip
+
+\begin{definition}
+$X_{n}=O_{p}(a_{n})$ means that $\{ X_n/a_n \}$ is {\red stochastically bounded} (bounded in probability):
 $$
-\EE[Y(x,\xi)] = \frac{1}{n} \sum_{i = 1}^n Y(x,\xi_i), \quad \EE[\nabla_x Y(x,\xi)] = \frac{1}{n} \sum_{i = 1}^n \nabla_x Y(x,\xi_i)
+\forall\, \epsilon > 0,\ \exists\, M > 0, \exists\, n_{\epsilon} \text{ such that } P \left[ \left| X_{n}/a_{n} \right| > M \right] < \epsilon \quad \forall\, n > n_{\epsilon}.
 $$
+\end{definition}
 
-\mbox{}
+\medskip
 
-Batch method:
-$$
-x_{k+1} = x_k - \alpha_k \frac{1}{n} \sum_{i = 1}^{n} \nabla_x Y(x,\xi_i).
-$$
-In other words, we use all the observations to compute the true gradient.
+\begin{itemize}
+\item
+A sequence that converges in distribution is $O_p(1)$. For instance, the CLT gives $\sqrt{n} ( \bar{X}_n - \mu ) \Rightarrow \calN(0, \sigma^2)$, hence $\bar{X}_n - \mu = O_p(n^{-1/2})$.
+\item
+Likewise, the previous slide gives $z_k - z^* = O_p(k^{-1/2})$.
+\end{itemize}
 
-\mbox{}
-
-Often, $n$ is very large, and we prefer to work with $n_k << n$.
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Stochastic approximation}
-
-We can generalize the expression of the stochastic approximation iteration using an estimator of the gradient of $f$ at $x_k$:
-$$
-x_{k+1} = x_k - \alpha_k\nabla\hat{f}(x_k).
-$$
-As before, the gradient estimator can usually be taken as $\nabla Y ( x_k, \xi_k )$,
-where $(\xi_k,\ k \geq 1)$ are i.i.d.
-
-\mbox{}
-
-In that case, if $f(\cdot)$ is smooth, has a unique global minimizer $x^*$, and $\alpha_k = \alpha / k$ with $\alpha > 0$ sufficiently large, then under additional nonrestrictive conditions,
-$$
-\sqrt{n} \left(x_n - x^*\right) \Rightarrow N(0, \Lambda), 
-$$
-as $n \rightarrow \infty$, for a certain $d \times d$ matrix $\Lambda$.
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Convergence speed: stochastic boundedness}
-
-Source: \url{https://en.wikipedia.org/wiki/Big_O_in_probability_notation}
-
-\mbox{}
-
-We would like to measure how fast we converge to the solution, knowing that we generate a sequence of realizations of random variables.
-
-\mbox{}
-
-\textcolor{red}{Stochastic boundedness}
-
-The notation
-$$
-X_{n}=O_{p}(a_{n}),
-$$
-means that the set of values $X_n/a_n$ is stochastically bounded:
-$$
-\forall\, \epsilon > 0,\ \exists\, M > 0, N > 0 \text{ such that } P[|X_{n}/a_{n}|>M ] < \epsilon \ \forall\, n > N.
-$$
+{\footnotesize Source: \url{https://en.wikipedia.org/wiki/Big_O_in_probability_notation}}
 
 \end{frame}
 
 \begin{frame}
 \frametitle{$O_p(\cdot)$ vs $o_p(\cdot)$}
 
-Thus, $X_n = O_p(1)$ iff
+$X_n = O_p(1)$ iff
 $$
-\forall\, \epsilon > 0,\ \exists N_{\epsilon}, \delta_{\epsilon} \text{ such that } P[|X_{n} | \geq \delta_{\epsilon }] \leq \epsilon \ \forall\, n > N_{\epsilon}.
+\forall\, \epsilon > 0,\ \exists\, n_{\epsilon}, \delta_{\epsilon} \text{ such that } P[|X_{n} | \geq \delta_{\epsilon }] \leq \epsilon \quad \forall\, n > n_{\epsilon}.
 $$
 
-\mbox{}
+\medskip
 
-\textcolor{blue}{Convergence in probability}
-
+\textcolor{blue}{Convergence in probability}:
 $X_n = o_p(1)$ iff
 $$
-\forall\, \epsilon > 0, \delta > 0 \ \exists N_{\epsilon ,\delta } \text{ such that } P[|X_{n}|\geq \delta] \leq \epsilon \ \forall n > N_{\epsilon, \delta}.
+\forall\, \epsilon > 0, \delta > 0,\ \exists\, n_{\epsilon ,\delta } \text{ such that } P[|X_{n}|\geq \delta] \leq \epsilon \quad \forall\, n > n_{\epsilon, \delta}.
 $$
+Therefore $X_n = o_p(1) \Rightarrow X_n = O_p(1)$; the converse does not hold.
 
-\mbox{}
-
-Therefore $X_n = o_p(1) \Rightarrow X_n = O_p(1)$; the reverse does not hold.
+\medskip
 
 More generally, $X_n = o_p(a_n)$ iff $X_n/{a_n} = o_p(1)$, i.e.
 $$
-\forall\, \epsilon > 0\ \lim_{n \rightarrow \infty} P[ |X_{n}/{a_n}| \geq \epsilon ] = 0.
+\forall\, \epsilon > 0, \quad \lim_{n \rightarrow \infty} P \left[ |X_{n}/{a_n}| \geq \epsilon \right] = 0.
 $$
 
 \end{frame}
 
 \begin{frame}
-\frametitle{Complexity}
+\frametitle{Complexity of SA}
 
-Source: Kim, Pasupathy, and Henderson, ``A Guide to Sample Average Approximation'', in ``Handbook of Simulation Optimization'', edited by Michael C. Fu, Springer, 2015.
+Source: Kim, Pasupathy and Henderson (2015), section 6.1.
 
-\mbox{}
+\medskip
 
-Suppose the number of iterations completed in $c$ units of computer time, $n(c)$, grows roughly linearly in $c$ --- as it would if sample gradients were computed in constant time.
+Suppose that the number of iterations completed in $C$ units of computer time, $k(C)$, grows roughly linearly in $C$, as it does if sample gradients are computed in constant time.
 
-A time-changed version of the CLT establishes that the resulting SA estimator has
-an error
+\medskip
+
+A time-changed version of the previous CLT establishes that the resulting SA estimator has an error
 $$
-x_{n(c)} - x^* = O_p(c^{-1/2}).
+z_{k(C)} - z^* = O_p(C^{-1/2}).
 $$
-Equivalently, the computational effort required to obtain an error of order $\epsilon$ with SA is $O_p(\epsilon^{-2})$.
+Equivalently, the computational effort required to obtain an error of order $\epsilon$ with SA is of order $\epsilon^{-2}$.
 
-\mbox{}
+\medskip
 
-The performance of the recursion is highly dependent on the gain sequence $\{ \alpha_n \}$.
+Within the SA iteration, $O_p(C^{-1/2})$ is the fastest achievable rate (Polyak and Juditsky, 1992).
 
 \end{frame}
 
 \begin{frame}
-\frametitle{Polyak–Ruppert averaging}
+\frametitle{Polyak--Ruppert averaging}
+\small
 
-Within the context of the SA iterative scheme, the fastest achievable convergence rate is $O_p(c^{-1/2})$.
-
-\mbox{}
-
-This rate can be achieved under the ``Polyak–Ruppert averaging''.
+The fastest rate is attained, without any tuning of the constant in the gains, by {\red Polyak--Ruppert averaging}:
 \begin{itemize}
-	\item 
-step-size sequence: $a_n = a/{n^{\gamma}}$ for some $\gamma \in (0,1)$
 \item
-estimator of ${x}^*$:
+longer steps, $\alpha_k = a/{k^{\gamma}}$ with $\gamma \in (\frac{1}{2}, 1)$;
+\item
+the estimator of ${z}^*$ is the average of the iterates,
 $$
-\overline{x}_n = \frac{1}{n} \sum_{i = 1}^n x_i.
+\overline{z}_k = \frac{1}{k} \sum_{i = 1}^k z_i,
 $$
+which does not modify the iterates themselves.
 \end{itemize}
 
-Under mild conditions, the Polyak–Ruppert averaging scheme enjoys a CLT, although with a different covariance matrix $\Lambda$.
+\medskip
 
-\mbox{}
+Under mild conditions, $\overline{z}_k$ satisfies a CLT of the same form, with a different covariance matrix $\Lambda$.
+This holds for any value of the constant $a > 0$, although $a$ affects the small-sample performance.
+The covariance matrix $\Lambda$ obtained by averaging is also optimal in a sense made precise below (noise reduction methods).
 
-This happens irrespective of the value of the constant $a > 0$ (but the choice of $a$ affects the small-sample performance).
-The Polyak–Ruppert averaging scheme also has other optimality properties related to
-the matrix $\Lambda$.
+\medskip
 
-\end{frame}
-
-\begin{frame}
-\frametitle{Order of Convergence}
-
-Denote the numerical procedure acting on the sample function $f_n(x)$ by the mapping
-$A(x) : \Theta \rightarrow \Theta$.
-
-\mbox{}
-
-Let $A_k(x)$ represent the iterate obtained after $k$ successive applications
-of $A(\cdot)$ on the initial iterate $x$.
-
-\mbox{}
-
-Assume that the function $f_n(x)$ attains its infimum $v_n^{*} := \inf\{ f_n(x) : x \in \Theta\}$ and
-that $f_n (A_k (x)) \rightarrow v_n^{*}$ as $k \rightarrow \infty$ for all $x \in \Theta$.
-Also, to avoid trivialities, assume that
-$f_n (A_{k+1} (x))$ is different from $v_n^*$ for all $k$.
+{\footnotesize Polyak (1991), Ruppert (1988), Polyak and Juditsky (1992). Kim, Pasupathy and Henderson state $\gamma \in (0,1)$; Bottou, Curtis and Nocedal (section 5.4) state $\gamma \in (\frac{1}{2}, 1)$, the range of the nonlinear case of Polyak and Juditsky.}
 
 \end{frame}
 
 \begin{frame}
-\frametitle{Sublinear convergence}
+\frametitle{SAA: order of convergence of the solver}
 
-Denote
-$$
-Q_t = \lim \sup_{k \rightarrow \infty} \frac{ | f_n(A_{k+1} (x)) - v_n^* |}
-{| f_n (A_k (x)) - v_n^* |^t}.
-$$
+Source: Kim, Pasupathy and Henderson (2015), section 6.2, after Royset and Szechtman (2013).
 
-\mbox{}
+\medskip
 
-\begin{definition}
-$A(x) : \Theta \rightarrow \Theta$ is said to exhibit $p^{th}$-order
-sublinear convergence if $Q_1 \geq 1$, and
+SAA solves $\min_{z \in S} \hat{g}_N(z)$ ($S$ as in deck~09) with a numerical procedure $A : S \rightarrow S$; $A^k(z)$ denotes the iterate obtained after $k$ applications of $A$ from $z$.
+Assume that $\hat{g}_N$ attains its infimum $v_N$, that $\hat{g}_N (A^k (z)) \rightarrow v_N$ as $k \rightarrow \infty$ for all $z \in S$ and, to avoid trivialities, that $\hat{g}_N (A^{k+1} (z)) \neq v_N$ for all $k$. Let
 $$
-\exists\,p, s > 0 \text{ such that } p = sup \{r : f_n(A_k (x)) - v^*_n \leq s/k^r,\ \forall\, x \in \Theta\}.
+Q_t = \limsup_{k \rightarrow \infty} \frac{ | \hat{g}_N(A^{k+1} (z)) - v_N |}
+{| \hat{g}_N (A^k (z)) - v_N |^t}.
 $$
-\end{definition}
 
 \end{frame}
 
 \begin{frame}
-\frametitle{Linear convergence}
+\frametitle{SAA: order of convergence of the solver (cont'd)}
 
-\begin{definition}
-The numerical procedure $A(x) : \Theta \rightarrow \Theta$ is said to exhibit linear convergence if $Q_1 \in (0, 1)$ for all $x \in \Theta$.
-\end{definition}
+The procedure exhibits
+\begin{itemize}
+\item
+{\blue $p^{th}$-order sublinear convergence} if $Q_1 \geq 1$ and, for some $s > 0$, $p = \sup \{r : \hat{g}_N(A^k (z)) - v_N \leq s/k^r,\ \forall\, z \in S\} > 0$;
+\item
+{\blue linear convergence} if $Q_1 \in (0, 1)$ for all $z \in S$;
+\item
+{\blue $p^{th}$-order superlinear convergence} if $Q_1 = 0$ and $\sup \{ t : Q_t = 0 \} = p < \infty$ for all $z \in S$.
+\end{itemize}
 
-\mbox{}
+\medskip
 
-The definition of linear convergence implies that there exists a constant $\beta$ satisfying $f_n ( A (x)) - v_n^* \leq \beta (f_n(x) - v_n^*)$ for all $x \in \Theta$.
-The projected gradient method with Armijo steps when executed on certain smooth problems exhibits a linear convergence rate.
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Superlinear convergence}
-
-\begin{definition}
-The numerical procedure $A(x) : \Theta \rightarrow \Theta$ is said to exhibit superlinear convergence if $Q_1 = 0$ for all $x \in \Theta$.
-The convergence is said to be $p^{th}$-order superlinear if $Q_1 = 0$ and $\sup \{ t : Q_t = 0 \} = p < \infty$ for all $x \in \Theta$.
-\end{definition}
-
-\mbox{}
-
-When $f_n(x)$ is strongly convex and twice Lipschitz continuously differentiable with observable derivatives, Newton method is second-order superlinear.
-For settings where the derivative is unobservable, there is a slight degradation in the convergence rate, but Newton method remains superlinear.
+Examples:
+\begin{itemize}
+\item
+the subgradient method on a nonsmooth convex problem is sublinear, with $p = \frac{1}{2}$;
+\item
+the projected gradient method with Armijo steps is linear on certain smooth problems;
+\item
+Newton's method is superlinear of order 2 on a strongly convex function with Lipschitz continuous Hessian.
+\end{itemize}
 
 \end{frame}
 
 \begin{frame}
 \frametitle{Convergence rate for the SAA method}
 
-\begin{theo}
-Assumptions:
+Sampling and solving share a budget $C = N \times k$: $N$ draws, $k$ iterations of $A$, each one evaluating $\hat{g}_N$ or its gradient.
+
+\begin{theorem}[Royset and Szechtman, 2013; Kim, Pasupathy and Henderson, 2015, Theorem 17]
+Assume that
 \begin{enumerate}
 \item
-$\EE[ Y^2 ( x , \xi)] < \infty$ for all $x \in \Theta$.
+$\EE[ G^2 ( z , \bsxi)] < \infty$ for all $z \in S$;
 \item
-The function $Y(x, \xi)$ is Lipschitz w.p.1, with Lipschitz constant $K(\xi)$, and $\EE[K(\xi)] < \infty$.
+$G(\cdot, \xi)$ is Lipschitz w.p.1, with Lipschitz constant $K(\xi)$, and $\EE[K(\bsxi)] < \infty$;
 \item
-The function $f_n(x)$ attains its infimum on $\Theta$ for each $n$ w.p.1.
+$\hat{g}_N$ attains its infimum on $S$ for each $N$ w.p.1.
 \end{enumerate}
-Let $c = n \times k$ and $n/c^{1 /( 2p + 1 )} \rightarrow a$ as $c \rightarrow \infty$, with $a \in (0, \infty)$.
-Then, if the numerical procedure exhibits $p^{th}$-order sublinear convergence,
+Let $N/C^{1 /( 2p + 1 )} \rightarrow a \in (0, \infty)$ as $C \rightarrow \infty$.
+If the numerical procedure exhibits $p^{th}$-order sublinear convergence, then
 $$
-c^{p /( 2p + 1 )} \left( f_n ( A^k ( x )) - v^* \right) = O_p(1)
+C^{p /( 2p + 1 )} \left( \hat{g}_N ( A^k ( z )) - g^* \right) = O_p(1)
+\quad \text{as } C \rightarrow \infty.
 $$
-as $c \rightarrow \infty$.
-\end{theo}
+\end{theorem}
 
 \end{frame}
 
 \begin{frame}
-\frametitle{Convergence rate for the SAA method}
+\frametitle{Convergence rate for the SAA method: interpretation}
 
-\textcolor{red}{Main insight}: the maximum achievable convergence rate with the SAA method, is $O_p ( c^{- p /( 2p + 1 )})$ when the numerical
-procedure in use exhibits $p^{th}$-order sublinear convergence.
+\textcolor{red}{Main insight}: with a $p^{th}$-order sublinear procedure, the maximal rate of SAA is $O_p ( C^{- p /( 2p + 1 )})$, obtained with $N$ of order $C^{1/(2p+1)}$. For instance, $C^{-1/4}$ with the subgradient method ($p = \frac{1}{2}$).
 
-\mbox{}
+\medskip
 
-It is also possible to show that the corresponding rates when using linearly convergent and $p^{th}$-order superlinearly convergent procedures are $O_p (( c / \log c )^{-1/2} )$ and $O_p (( c / \log\log c )^{-1/2} )$, respectively.
+With linearly and $p^{th}$-order superlinearly convergent procedures, the maximal rates are $O_p (( C / \log C )^{-1/2} )$ and $O_p (( C / \log\log C )^{-1/2} )$.
 
-\mbox{}
+\medskip
 
-None of the families of numerical procedures considered are capable
-of attaining the canonical convergence rate $O_p ( c^{-1/2} )$.
+\begin{itemize}
+\item
+A faster procedure leaves more budget to sampling, hence a faster rate.
+\item
+None of these procedures attains the {\blue canonical rate} $O_p ( C^{-1/2} )$ of SA: part of the budget always goes to solving, unless the procedure reaches infinite precision in finitely many steps.
+\item
+Retrospective approximation (deck~10), which solves a sequence of SAA problems with growing samples and tolerances of order $N_k^{-1/2}$, recovers the canonical rate, up to a constant.
+\end{itemize}
+
+\medskip
+
+{\footnotesize The two rates do not measure the same error: the iterate for SA, the estimate of the optimal value for SAA. Both are compared to the rate $C^{-1/2}$ of a Monte Carlo estimator built from $C$ draws.}
 
 \end{frame}
 
 \begin{frame}
 \frametitle{The generic SG method}
+\small
 
-Source:
+Sources:
 \begin{itemize}
-\item 
-Léon Bottou, Frank E. Curtis, and Jorge Nocedal, Optimization Methods for Large-Scale Machine Learning, SIAM Review 60(2), 2018, pp. 223--311, \url{https://doi.org/10.1137/16M1080173}
 \item
-Léon Bottou, Frank E. Curtis, and Jorge Nocedal, Optimization Methods for Machine Learning
-Part II – The theory of SG, \url{https://icml.cc/Conferences/2016/tutorials/part-2.pdf}
+Léon Bottou, Frank E. Curtis, and Jorge Nocedal, Optimization Methods for Large-Scale Machine Learning, SIAM Review 60(2), 2018, pp. 223--311, section~4;
+\item
+the same authors, Optimization Methods for Machine Learning, Part II -- The theory of SG, tutorial, ICML 2016.
 \end{itemize}
 
-\mbox{}
+\medskip
 
-We generalize the stochastic gradient method with the update
+The algorithm relies on three mechanisms:
+\begin{enumerate}
+\item
+given $k$, generate a realization of a random variable $\xi_k$, the $\xi_k$ being jointly independent;
+\item
+given $z_k$ and $\xi_k$, compute a {\blue stochastic vector} $d(z_k, \xi_k) \in \RR^m$;
+\item
+given $k$, compute a step length $\alpha_k > 0$.
+\end{enumerate}
+The iteration is
 $$
-x_{k+1} = x_k - \alpha_k g(x_k, \xi_k).
+z_{k+1} = z_k - \alpha_k d(z_k, \xi_k).
 $$
-instead of
-$$
-x_{k+1} = x_k - \alpha_k \nabla_x Y(x_k, \xi_k).
-$$
+
+{\footnotesize The article writes $w$, $F$ and $g(w_k, \xi_k)$ for our $z$, $g$ and $d(z_k, \xi_k)$; here $g$ remains the objective of decks~09--11.}
 
 \end{frame}
 
 \begin{frame}
-\frametitle{The generic SG method}
+\frametitle{The generic SG method: objective and directions}
 
-The function $f: \RR^d \rightarrow \RR$ could be
+The objective $g$ can be
 $$
-f(x) =
 \begin{cases}
-R(x) = \EE [ Y(x; \bsxi) ] & \text{ the expected risk,} \\
-R_n(x) = \frac{1}{n} \sum_{\xi = 1}^n Y(x; \xi) & \text{ the empirical risk.}
+\EE [ G(z, \bsxi) ] & \text{the true objective ({\it expected risk} in machine learning),} \\[2pt]
+\hat{g}_N(z) = \frac{1}{N} \sum_{i = 1}^N G(z, \xi_i) & \text{the SAA objective ({\it empirical risk}).}
 \end{cases}
 $$
+Drawing the $\xi_k$ according to $P$, SG minimizes $g$; drawing them uniformly, with replacement, among $\xi_1, \ldots, \xi_N$, it minimizes $\hat{g}_N$. Without replacement, the analysis holds until the sample is exhausted.
 
-\mbox{}
+\medskip
 
-The stochastic vector could be
+The stochastic vector can be
 $$
-g(x; \xi_k) =
+d(z_k, \xi_k) =
 \begin{cases}
-\nabla_x Y(x_k, \xi_k) & \text{(one realization)} \\
-\frac{1}{n_k} \sum_{i = 1}^{n_k} \nabla_x Y(x_k, \xi_k) & \text{(minibatch)} \\
-B_k \frac{1}{n_k} \sum_{i = 1}^{n_k} \nabla_x Y(x_k, \xi_k)
-& \text{(rescaled minibatch)}
+\nabla_z G(z_k, \xi_k) & \text{(simple SG),} \\[2pt]
+\frac{1}{N_k} \sum_{i = 1}^{N_k} \nabla_z G(z_k, \xi_{k,i}) & \text{(mini-batch),} \\[2pt]
+H_k \frac{1}{N_k} \sum_{i = 1}^{N_k} \nabla_z G(z_k, \xi_{k,i})
+& \text{(rescaled mini-batch),}
 \end{cases}
 $$
+with $H_k$ symmetric positive definite (second-order methods, below).
+$\xi_k$ is best seen as a {\it seed}: it can stand for a whole mini-batch.
 
 \end{frame}
 
 \begin{frame}
-\frametitle{Stochastic processes}
-
-While we assume the draws $\xi_i$, $i = 1,2,\ldots$ are i.i.d., it is possible to extend the results to the situation where $\lbrace \xi_i, i = 1,2,\ldots \rbrace$ form an adapted stochastic process, where each $\xi_i$ can depend on the previous ones.
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Active learning}
+\frametitle{The generic SG method: generality}
 
 \begin{itemize}
-\item 
-In active learning, $g(x_k; \xi_k)$ produces a multinomial
-distribution on the training examples in a manner that depends on the current solution $x_k$.
 \item
-$\xi_k$ is then transformed to draw from this distribution.
+{\blue Stochastic processes}. Independence of the $\xi_k$ avoids the machinery of stochastic processes, but the results still hold if $\{ \xi_k \}$ forms an adapted (nonanticipative) process, each $\xi_k$ depending on the previous ones, with expectations taken conditionally on $\xi_1, \ldots, \xi_{k-1}$.
+\item
+{\blue Active learning}. $d(z_k, \xi_k)$ first builds a multinomial distribution on the training examples, which depends on $z_k$, then uses the seed $\xi_k$ to pick one example according to this distribution.
 \end{itemize}
 
-Active learning is not covered here, but again, the results can be extended to this situation.
+\medskip
+
+The same mathematics cover all these cases.
 
 \end{frame}
 
 \begin{frame}
 \frametitle{Smoothness}
+\small
 
-\begin{theorem}
-Under Assumption A.1 (Lipschitz continuity), $\forall k \in \NN$, the iterates of the SG method satisfy
+\begin{block}{Assumption A.1 (Lipschitz continuous gradient; article: 4.1)}
+$g$ is continuously differentiable and $\nabla g$ is Lipschitz continuous with constant $L > 0$:
+\[
+\| \nabla g(y) - \nabla g(z) \|_2 \leq L \| y - z \|_2 \qquad \forall\, y, z \in \RR^m.
+\]
+\end{block}
+
+\medskip
+
+Without it, the gradient would not tell how far to move to decrease $g$. Consequence:
+\[
+g(y) \leq g(z) + \nabla g(z)^T ( y - z ) + \frac{L}{2} \| y - z \|^2_2 \qquad \forall\, y, z \in \RR^m.
+\]
+Proof:
+\begin{align*}
+g(y) - g(z) - \nabla g(z)^T (y - z)
+& = \int_0^1 \left( \nabla g(z + t(y-z)) - \nabla g(z) \right)^T (y - z) \, dt \\
+& \leq \int_0^1 L t \| y - z \|_2^2 \, dt = \frac{L}{2} \| y - z \|_2^2.
+\end{align*}
+If $g$ is twice continuously differentiable, \textbf{A.1} holds when $\| \nabla^2 g(z) \|_2 \leq L$ for all $z$.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{A first fundamental lemma}
+\small
+
+$\EE_{\xi_k}$ denotes the expectation with respect to $\xi_k$, given $z_k$: $z_{k+1}$ depends on $\xi_k$, $z_k$ does not.
+
+\begin{lemma}[article: 4.2]
+Under \textbf{A.1}, the iterates of SG satisfy, for all $k \in \NN$,
 $$
-\EE_{\xi_k}[f(x_{k+1})] - f(x_k)
- \leq -\alpha_k \nabla f(x_k)^T\EE_{\xi_k}[g(x_k,\xi_k)]
-+\frac{1}{2} \alpha_k^2 L \EE_{\xi_k} \left[ \| g(x_k, \xi_k )\|_2^2 \right].
+\EE_{\xi_k}[g(z_{k+1})] - g(z_k)
+ \leq - \alpha_k \nabla g(z_k)^T\EE_{\xi_k}[d(z_k,\xi_k)]
++\frac{1}{2} \alpha_k^2 L \, \EE_{\xi_k} \left[ \| d(z_k, \xi_k )\|_2^2 \right].
 $$
-\end{theorem}
+\end{lemma}
 \begin{itemize}
-	\item $\alpha_k \nabla f(x_k)^T\EE_{\xi_k}[g(x_k,\xi_k)]$: \textcolor{blue}{expected decrease};
-	\item $\frac{1}{2} \alpha_k^2 L \EE_{\xi_k} \left[ \| g(x_k, \xi_k )\|_2^2 \right]$: \textcolor{blue}{noise}.
+	\item First term: \textcolor{blue}{expected decrease}, along the expected directional derivative.
+	\item Second term: \textcolor{blue}{noise}, through the second moment of $d(z_k, \xi_k)$.
 \end{itemize}
 
+\medskip
+
+{\it Proof.} The consequence of \textbf{A.1} with $y = z_{k+1}$, $z = z_k$ and $z_{k+1} - z_k = -\alpha_k d(z_k, \xi_k)$ gives
+$$
+g(z_{k+1}) - g(z_k) \leq - \alpha_k \nabla g(z_k)^T d(z_k, \xi_k) + \frac{1}{2} \alpha_k^2 L \| d(z_k, \xi_k) \|^2_2.
+$$
+Take the expectation $\EE_{\xi_k}$: $z_k$, hence $\nabla g(z_k)$, is fixed. \hfill $\square$
+
 \end{frame}
 
 \begin{frame}
-	\frametitle{Smoothness: proof}
-	
-	From A.1, we have
-	$$
-	f(x_{k+1}) - f(x_k) \leq \nabla f(x_k)^T (x_{k+1} - x_k) + \frac{L}{2} \| x_{k+1} - x_k \|^2_2.
-	$$
-	Since $x_{k+1} = x_k - \alpha_k g(x_k, \xi_k)$, this leads to
-	$$
-	f(x_{k+1}) - f(x_k) \leq - \alpha_k \nabla f(x_k)^T g(x_k, \xi_k) + \alpha_k^2 \frac{L}{2} \| g(x_k, \xi_k) \|^2_2.
-	$$
-	This implies
-    $$
-		\EE_{\xi_k} [f(x_{k+1}) - f(x_k)] \leq \EE_{\xi_k} \left[ - \alpha_k \nabla f(x_k)^T g(x_k, \xi_k) + \alpha_k^2 \frac{L}{2} \| g(x_k, \xi_k) \|^2_2 \right]
-	$$
-	or
-	$$
-		\EE_{\xi_k} [f(x_{k+1})] - f(x_k) \leq - \alpha_k \nabla f(x_k)^T \EE_{\xi_k} [ g(x_k, \xi_k) ] + \alpha_k^2 \frac{L}{2} \EE_{\xi_k} \left[ \| g(x_k, \xi_k) \|^2_2 \right].	
-	$$
-	
-\end{frame}
+\frametitle{First and second moment limits}
+\small
 
-\begin{frame}
-\frametitle{Assumptions: first and second moment limits}
-
-The SG method applied to $f(\cdot)$ satisfies
+\begin{block}{Assumption A.2 (article: 4.3)}
 \begin{enumerate}[a)]
 \item
-There exists an open set $\calA$ such that
-$$
-f(x) \geq f_{lb}(x),\ \forall\, x \in \calA,
-$$
-and
-\begin{equation}
-x_k \in \calA,\ \forall k \in \NN
-\tag{A.5}
-\label{ass:open_set}
-\end{equation}
+The iterates $z_k$ remain in an open set over which $g$ is bounded below by a scalar $g_{\inf}$.
 \item
-$\exists \mu, \mu_G$ such that $0 < \mu < \mu_G$ and $\forall k \in \NN$,
-\begin{equation}
-\begin{aligned}
-\nabla f(x_k)^T \EE_{\xi_k} [g(x_k, \xi_k)] &\geq \mu \| \nabla f(x_k) \|_2^2, \\
-\| \EE_{\xi_k} [g(x_k, \xi_k)] \|_2 &\leq \mu_G \| \nabla f(x_k) \|_2.
-\end{aligned}
-\tag{A.6}
-\label{ass:sufficient_descent}
-\end{equation}
+There exist $\mu_G \geq \mu > 0$ such that, for all $k \in \NN$,
+\[
+\nabla g(z_k)^T \EE_{\xi_k} [d(z_k, \xi_k)] \geq \mu \| \nabla g(z_k) \|_2^2
+\quad \text{and} \quad
+\| \EE_{\xi_k} [d(z_k, \xi_k)] \|_2 \leq \mu_G \| \nabla g(z_k) \|_2.
+\]
 \item
-$\exists M \geq 0, M_V \geq 0$ such that $\forall k \in \NN$,
-\begin{equation}
-	\begin{aligned}
-\var_{\xi_k} [g(x_k, \xi_k)]
-&= \EE_{\xi_k} \left[ \| g(x_k, \xi_k) \|^2_2 \right] - \left\| \EE_{\xi_k} [ g(x_k, \xi_k) ] \right\|^2_2 \\
-&\leq M + M_V \| \nabla f(x_k) \|_2^2.
-\end{aligned}
-\tag{A.7}
-\label{ass:varg}
-\end{equation}
+There exist $M \geq 0$ and $M_V \geq 0$ such that, for all $k \in \NN$,
+\[
+\var_{\xi_k} [d(z_k, \xi_k)]
+\leq M + M_V \| \nabla g(z_k) \|_2^2.
+\]
 \end{enumerate}
-	
-\end{frame}
+\end{block}
 
-\begin{frame}
-\frametitle{Assumptions: notes}
+\medskip
 
-\begin{itemize}
-\item
-\ref{ass:sufficient_descent} expresses that in expectation, $g(x_k, \xi_k)$ is a sufficient descent direction.
-\begin{itemize}
-	\item True if $\EE_{\xi_k} [g(x_k, \xi_k)] = H_k \nabla f(x_k)$ with $H_k$ positive definite and bounded spectrum.
-	\item Particular case: $H_k = I$. Then \ref{ass:sufficient_descent} holds with $\mu = \mu_G = 1$. 
-\end{itemize}
-\item 
-\ref{ass:varg} is a direct generalization of \ref{ass:var}.
-\item
-From \ref{ass:sufficient_descent} and \ref{ass:varg},
+The variance of a random vector is here a scalar, the trace of its covariance matrix:
 \begin{align*}
-\EE_{\xi_k} \left[ \| g(x_k, \xi_k) \|^2_2 \right]
-& \leq \left\| \EE_{\xi_k} [ g(x_k, \xi_k) ] \right\|^2_2 + M + M_V \| \nabla f(x_k) \|_2^2 \\
-& \leq \mu_G^2 \| \nabla f(x_k) \|_2^2 + M + M_V \| \nabla f(x_k) \|_2^2 \\
-& = M + M_G \| \nabla f(x_k) \|_2^2,
+\var_{\xi_k} [d(z_k, \xi_k)]
+& = \EE_{\xi_k} \left[ \| d(z_k, \xi_k) - \EE_{\xi_k} [d(z_k, \xi_k)] \|^2_2 \right] \\
+& = \EE_{\xi_k} \left[ \| d(z_k, \xi_k) \|^2_2 \right] - \left\| \EE_{\xi_k} [ d(z_k, \xi_k) ] \right\|^2_2.
 \end{align*}
-with $M_G = M_V + \mu_G^2 \geq \mu^2 > 0$.
-\end{itemize}
+
 \end{frame}
 
 \begin{frame}
-\frametitle{Moments}
+\frametitle{First and second moment limits: comments}
 
-\begin{theorem}[Moments]
-	Under Assumptions~\ref{ass:Lipschitz} and \ref{ass:open_set}--\ref{ass:varg}, $\forall k \in \NN$,
+\begin{itemize}
+\item
+\textbf{A.2}\,a) only requires $g$ to be bounded below over the region explored.
+\item
+\textbf{A.2}\,b): in expectation, $-d(z_k, \xi_k)$ is a direction of {\blue sufficient descent}, with a norm comparable to the norm of the gradient.
+\begin{itemize}
+	\item Unbiased estimator, $\EE_{\xi_k} [d(z_k, \xi_k)] = \nabla g(z_k)$: \textbf{A.2}\,b) holds with $\mu = \mu_G = 1$.
+	\item It still holds if such an estimator is multiplied by a positive definite matrix $H_k$, conditionally uncorrelated with it given $z_k$, whose eigenvalues lie in a fixed positive interval.
+\end{itemize}
+\item
+\textbf{A.2}\,c) is mild: the variance may be nonzero at a stationary point, and grow quadratically.
+\item
+Combining b) and c):
+\begin{align*}
+\EE_{\xi_k} \left[ \| d(z_k, \xi_k) \|^2_2 \right]
+& \leq \left\| \EE_{\xi_k} [ d(z_k, \xi_k) ] \right\|^2_2 + M + M_V \| \nabla g(z_k) \|_2^2 \\
+& \leq M + M_G \| \nabla g(z_k) \|_2^2,
+\qquad M_G := M_V + \mu_G^2 \geq \mu^2 > 0.
+\end{align*}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{A second fundamental lemma}
+\small
+
+\begin{lemma}[article: 4.4]
+	Under \textbf{A.1} and \textbf{A.2}, for all $k \in \NN$,
 	\begin{align*}
-		\EE_{\xi_k}[f(x_{k+1})] - f(x_k)
-		& \leq - \mu \alpha_k \| \nabla f(x_k) \|^2
-		+ \frac{1}{2} \alpha_k^2 L \EE_{\xi_k} \left[ \| g(x_k, \xi_k )\|_2^2 \right] \\
-		& \leq - \alpha_k\left( \mu -\frac{1}{2}\alpha_k LM_G \right) \| \nabla f(x_k) \|_2^2
+		\EE_{\xi_k}[g(z_{k+1})] - g(z_k)
+		& \leq - \mu \alpha_k \| \nabla g(z_k) \|_2^2
+		+ \frac{1}{2} \alpha_k^2 L \, \EE_{\xi_k} \left[ \| d(z_k, \xi_k )\|_2^2 \right] \\
+		& \leq - \left( \mu -\frac{1}{2}\alpha_k LM_G \right) \alpha_k \| \nabla g(z_k) \|_2^2
 		+ \frac{1}{2} \alpha_k^2 LM.
 	\end{align*}
-\end{theorem}
+\end{lemma}
+
+{\it Proof.} The first lemma and the first inequality of \textbf{A.2}\,b) give the first inequality; the bound on $\EE_{\xi_k} [ \| d(z_k, \xi_k) \|^2_2 ]$ gives the second one. \hfill $\square$
+
+\medskip
+
 \begin{itemize}
-	\item $\left( \mu -\frac{1}{2}\alpha_k LM_G \right) \| \nabla f(x_k) \|_2^2$: \textcolor{blue}{expected decrease};
-	\item $\frac{1}{2} \alpha_k^2 LM$: \textcolor{blue}{noise}.
+	\item The bound is deterministic given $z_k$: the process continues in a Markovian manner, whatever the way $z_k$ was reached.
+	\item The first term is negative for small $\alpha_k$, a decrease proportional to $\| \nabla g(z_k) \|_2^2$; the second one, the \textcolor{blue}{noise}, can make $g$ increase. Balancing the two is the crux of SG methods.
 \end{itemize}
-\end{frame}
-
-\begin{frame}
-\frametitle{Proof}
-
-We already proved
-$$
-	\EE_{\xi_k} [f(x_{k+1})] - f(x_k) \leq - \alpha_k \nabla f(x_k)^T \EE_{\xi_k} [ g(x_k, \xi_k) ] + \alpha_k^2 \frac{L}{2} \EE_{\xi_k} \left[ \| g(x_k, \xi_k) \|^2_2 \right].	
-$$
-From \ref{ass:sufficient_descent}, this leads to
-$$
-\EE_{\xi_k} [f(x_{k+1})] - f(x_k) \leq - \alpha_k \mu \| \nabla f(x_k) \|_2^2 + \alpha_k^2 \frac{L}{2} \EE_{\xi_k} \left[ \| g(x_k, \xi_k) \|^2_2 \right],
-$$
-giving the first inequality. Since
-$$
-\EE_{\xi_k} \left[ \| g(x_k, \xi_k) \|^2_2 \right] \leq M + M_G \| \nabla f(x_k) \|_2^2,
-$$
-we have
-\begin{align*}
-\EE_{\xi_k} [f(x_{k+1})] - f(x_k) & \leq - \alpha_k \mu \| \nabla f(x_k) \|_2^2 + \alpha_k^2 \frac{L}{2} \left( M + M_G \| \nabla f(x_k) \|_2^2 \right) \\
-& =  - \alpha_k \left( \mu - \frac{1}{2} \alpha_k L M_G \right) \| \nabla f(x_k) \|_2^2 + \frac{1}{2} \alpha_k^2 LM.
-\end{align*}
 
 \end{frame}
 
 \begin{frame}
 \frametitle{Strong convexity}
 
-Consider $f(\cdot) \in C^2$ with a convex domain.
+\begin{block}{Assumption A.3 (strong convexity; article: 4.5)}
+There exists $c > 0$ such that
+\[
+g(y) \geq g(z) + \nabla g(z)^T(y-z) + \frac{c}{2} \| y - z \|^2_2 \qquad \forall\, y, z \in \RR^m.
+\]
+\end{block}
+If $g$ is twice continuously differentiable, \textbf{A.3} is equivalent to $\nabla^2 g(z) \succeq cI$ for all $z$.
+
+\medskip
+
+Consequences:
 \begin{itemize}
-	\item Convexity:
-	$$
-	\forall x, y \in dom(f),\ f(y) \geq f(x) + \nabla f(x)^T(y-x)
-	$$
-	\item Strong convexity
-	\begin{equation}
-	\exists c > 0, \forall x, y \in dom(f),\ f(y) \geq f(x) + \nabla f(x)^T(y-x) + \frac{1}{2} c \| y - x \|^2_2.
-	\tag{A.8}
-	\label{ass:strong_convexity}
-	\end{equation}
-	Alternate definition if $f(\cdot) \in C^2$:
-	$$
-	\nabla^2 f(x) \succeq cI,
-	$$
-	where $I$ is the identity matrix.
-\end{itemize}
-
-Implications of strong convexity:
-\begin{itemize}
-	\item
-	$\exists \mu > 0, \forall x, y \in dom(f),\ \| \nabla_x f(x) - \nabla_x f(y) \|_2 \geq \mu \| x - y \|_2$
-	\item
-	$\forall x \in dom(f), 2c (f(x) - f^*) \leq \| \nabla f(x) \|_2^2$
-\end{itemize}
-
-\end{frame}
-
-	\begin{frame}{Hierarchy of Convexity}
-	\begin{center}
-		\begin{tikzpicture}[scale=1.2]
-			% Boxes
-			\node[draw, rectangle, minimum width=4cm, minimum height=1cm, fill=blue!10] (strong) at (0,0) {Strongly Convex};
-			\node[draw, rectangle, minimum width=5cm, minimum height=1cm, fill=blue!20] (strict) at (0,1.5) {Strictly Convex};
-			\node[draw, rectangle, minimum width=6cm, minimum height=1cm, fill=blue!30] (convex) at (0,3) {Convex};
-			
-			% Arrows
-			\draw[->, thick] (strong) -- (strict);
-			\draw[->, thick] (strict) -- (convex);
-			
-			% Labels
-%			\node[right] at (3.5,0.75) {$\subset$};
-%			\node[right] at (3.5,2.25) {$\subset$};
-		\end{tikzpicture}
-	\end{center}
-	
-	\vspace{0.5cm}
-	\textbf{Implication chain:}
-	\[
-	\text{Strongly convex} \Rightarrow \text{Strictly convex} \Rightarrow \text{Convex}
-	\]
-	
-	The reverse implications do not hold!
-\end{frame}
-
-\begin{frame}{Example 1: Linear Function}
-\begin{columns}
-	\column{0.5\textwidth}
-	\begin{center}
-		\begin{tikzpicture}[scale=0.8]
-			\begin{axis}[
-				axis lines=middle,
-				xlabel=$x$,
-				ylabel=$f(x)$,
-				domain=-2:2,
-				samples=100,
-				width=6cm,
-				height=5cm,
-				title={$f(x) = 2x + 1$}
-				]
-				\addplot[blue, thick] {2*x + 1};
-			\end{axis}
-		\end{tikzpicture}
-	\end{center}
-	
-	\column{0.5\textwidth}
-	\textbf{Classification:}
-	\begin{itemize}
-		\item[$\checkmark$] Convex
-		\item[$\times$] Strictly convex
-		\item[$\times$] Strongly convex
-	\end{itemize}
-	
-	\vspace{0.3cm}
-	Linear functions satisfy convexity with equality, but not the strict inequalities.
-\end{columns}
-\end{frame}
-
-\begin{frame}{Example 2: Quadratic Function}
-\begin{columns}
-	\column{0.5\textwidth}
-	\begin{center}
-		\begin{tikzpicture}[scale=0.8]
-			\begin{axis}[
-				axis lines=middle,
-				xlabel=$x$,
-				ylabel=$f(x)$,
-				domain=-2:2,
-				samples=100,
-				width=6cm,
-				height=5cm,
-				title={$f(x) = x^2$}
-				]
-				\addplot[blue, thick] {x^2};
-			\end{axis}
-		\end{tikzpicture}
-	\end{center}
-	
-	\column{0.5\textwidth}
-	\textbf{Classification:}
-	\begin{itemize}
-		\item $\checkmark$ Convex
-		\item $\checkmark$ Strictly convex
-		\item $\checkmark$ Strongly convex ($m=2$)
-	\end{itemize}
-	
-	\vspace{0.3cm}
-	The second derivative $f''(x) = 2 > 0$ ensures strong convexity.
-\end{columns}
-\end{frame}
-
-\begin{frame}{Example 3: Quartic Function}
-\begin{columns}
-	\column{0.5\textwidth}
-	\begin{center}
-		\begin{tikzpicture}[scale=0.8]
-			\begin{axis}[
-				axis lines=middle,
-				xlabel=$x$,
-				ylabel=$f(x)$,
-				domain=-1.5:1.5,
-				samples=100,
-				width=6cm,
-				height=5cm,
-				title={$f(x) = x^4$}
-				]
-				\addplot[blue, thick] {x^4};
-			\end{axis}
-		\end{tikzpicture}
-	\end{center}
-	
-	\column{0.5\textwidth}
-	\textbf{Classification:}
-	\begin{itemize}
-		\item $\checkmark$ Convex
-		\item $\checkmark$ Strictly convex
-		\item $\times$ Strongly convex
-	\end{itemize}
-	
-	\vspace{0.3cm}
-	$f''(0) = 0$ means no uniform lower bound on curvature. Strictly convex but not strongly convex.
-\end{columns}
-\end{frame}
-
-\begin{frame}{Example 4: Exponential Function}
-\begin{columns}
-	\column{0.5\textwidth}
-	\begin{center}
-		\begin{tikzpicture}[scale=0.8]
-			\begin{axis}[
-				axis lines=middle,
-				xlabel=$x$,
-				ylabel=$f(x)$,
-				domain=-2:2,
-				samples=100,
-				width=6cm,
-				height=5cm,
-				ymax=8,
-				title={$f(x) = e^x$}
-				]
-				\addplot[blue, thick] {exp(x)};
-			\end{axis}
-		\end{tikzpicture}
-	\end{center}
-	
-	\column{0.5\textwidth}
-	\textbf{Classification:}
-	\begin{itemize}
-		\item $\checkmark$ Convex
-		\item $\checkmark$ Strictly convex
-		\item $\times$ Strongly convex (globally)
-	\end{itemize}
-	
-	\vspace{0.3cm}
-	Strictly convex since $f''(x) = e^x > 0$, but $f''(x) \to 0$ as $x \to -\infty$.
-\end{columns}
-\end{frame}
-
-\begin{frame}{Example 5: Piecewise Linear Function}
-\begin{columns}
-	\column{0.5\textwidth}
-	\begin{center}
-		\begin{tikzpicture}[scale=0.8]
-			\begin{axis}[
-				axis lines=middle,
-				xlabel=$x$,
-				ylabel=$f(x)$,
-				domain=-2:2,
-				samples=100,
-				width=6cm,
-				height=5cm,
-				title={$f(x) = |x|$}
-				]
-				\addplot[blue, thick] {abs(x)};
-			\end{axis}
-		\end{tikzpicture}
-	\end{center}
-	
-	\column{0.5\textwidth}
-	\textbf{Classification:}
-	\begin{itemize}
-		\item $\checkmark$ Convex
-		\item $\times$ Strictly convex
-		\item $\times$ Strongly convex
-	\end{itemize}
-	
-	\vspace{0.3cm}
-	Convex but has linear segments where strict inequality fails.
-\end{columns}
-\end{frame}
-
-\begin{frame}
-\frametitle{Strong convexity}
-
-\begin{itemize}
-	\item Simplify the theoretical analysis and provide the strongest results.
-	\item We can use regularization to locally convexify the function.
-	\item Strong local minimizer:
-        $\exists \epsilon > 0$ such that $f(x) > f(x^*) + \epsilon^*\| x-x^* \|_2,\ \forall\ x \in \calB(x^*,\epsilon)\setminus\{x^*\}$.\\
-       Therefore, a strong local minimizer is a strict local minimizer: $\exists \epsilon > 0$ such that $f(x) > f(x^*),\ \forall\ x \in \calB(x^*,\epsilon)\setminus\{x^*\}$.
-	\item If $f(x)$ is locally strongly convex in $\calB(x^*)$, any local minimizer $x^*$ is a strong local minimizer.
-	\item But a strong local minimizer does not imply local strong convexity. Example: $f(x) = x^4$.
+\item
+$g$ has a unique minimizer $z^*$; let $g^* := g(z^*)$.
+\item
+$2c \left( g(z) - g^* \right) \leq \| \nabla g(z) \|_2^2$ for all $z$: minimizing the right-hand side of \textbf{A.3} over $y$ gives $g(y) \geq g(z) - \frac{1}{2c} \| \nabla g(z) \|_2^2$; take $y = z^*$.
+\item
+$c \leq L$, comparing \textbf{A.3} with the consequence of \textbf{A.1}.
+\item
+$\| \nabla g(y) - \nabla g(z) \|_2 \geq c \| y - z \|_2$ for all $y, z$.
 \end{itemize}
 
 \end{frame}
 
 \begin{frame}
-	\frametitle{Total expectation}
+\frametitle{Strong convexity: why}
 
 \begin{itemize}
-\item \( \EE_k \): expectation w.r.t. \( \bsxi_k \).
-\item \( \EE \): full expectation w.r.t. all \( \bsxi_1,\ldots,\bsxi_k \):
-$$
-\EE [ x_{k+1} ] =
-\EE_{\bsxi_1}[\EE_{\bsxi_2}[\ldots\EE_{\bsxi_k}[x_{k+1}]]]
-$$
+\item
+It gives the strongest results: all the rates of convergence and complexity bounds of the article assume it.
+\item
+It often holds in practice: a convex model, e.g. a logistic regression, is often regularized by adding $\frac{\lambda}{2} \| z \|_2^2$, which makes it $\lambda$-strongly convex.
+\item
+It describes the behaviour of a smooth function near a local minimizer $z^*$ where $\nabla^2 g(z^*) \succ 0$ (next slides).
+\item
+Related results for convex functions that are not strongly convex can be derived as extensions.
 \end{itemize}
-	
+
+\medskip
+
+The results below hold {\red in expectation}. The stochastic approximation literature establishes almost sure convergence under the same assumptions, with martingale techniques (Bottou, 1998); the article omits them, as they bring little additional insight.
+
 \end{frame}
 
-\begin{frame}{SG with fixed stepsize}
+\begin{frame}
+\frametitle{Convex, strictly convex, strongly convex}
+\small
 
-\begin{theorem}
-Under Assumptions~\ref{ass:Lipschitz}, \ref{ass:open_set}--\ref{ass:varg}, and \ref{ass:strong_convexity}, if we apply the SGD with a \textcolor{red}{fixed stepsize} $\alpha_k = \overline{\alpha}$ satisfying
-\begin{equation}
+$g$ is {\blue convex} if $g(t y + (1-t) z) \leq t g(y) + (1-t) g(z)$ for all $y$, $z$ and $t \in (0,1)$; {\blue strictly convex} if the inequality is strict whenever $y \neq z$; {\blue strongly convex} with constant $c > 0$ if $g - \frac{c}{2} \| \cdot \|_2^2$ is convex (\textbf{A.3} when $g$ is differentiable).
+
+\[
+\text{Strongly convex} \Rightarrow \text{strictly convex} \Rightarrow \text{convex}; \text{ no converse holds:}
+\]
+
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{r*{5}{>{\centering\arraybackslash}m{2.2cm}}}
+&
+\convexplot{2*x+1}{$2z + 1$}{-2:2} &
+\convexplot{x^2}{$z^2$}{-2:2} &
+\convexplot{x^4}{$z^4$}{-1.5:1.5} &
+\convexplot{exp(x)}{$e^z$}{-2.5:2} &
+\convexplot{abs(x)}{$|z|$}{-2:2} \\
+convex & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ \\
+strictly & $\times$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\times$ \\
+strongly & $\times$ & $\checkmark$, $c = 2$ & $\times$ & $\times$ & $\times$ \\
+& affine & $g'' = 2$ & $g''(0) = 0$ & $g''(z) \rightarrow 0$ as $z \rightarrow -\infty$ & affine pieces
+\end{tabular}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Local strong convexity}
+
+Let $z^*$ be a local minimizer of a twice continuously differentiable $g$.
+\begin{itemize}
+\item
+If $\nabla^2 g(z^*) \succ 0$ (second-order sufficient condition), then, by continuity, $\nabla^2 g(z) \succeq cI$ for some $c > 0$ on a ball around $z^*$: $g$ is strongly convex there, and the results below describe SG once the iterates remain in this ball.
+The tutorial calls such a point a {\blue strong local minimizer}.
+\item
+Such a point is a strict local minimizer (deck~09), but the converse fails: $0$ is a strict, and global, minimizer of $g(z) = z^4$, yet $g''(0) = 0$, and $g$ is strongly convex on no neighbourhood of $0$.
+\end{itemize}
+
+\medskip
+
+In a nonconvex problem, e.g. a deep neural network, strong convexity thus holds at best locally; the results for general objectives come later.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Total expectation}
+
+\begin{itemize}
+\item
+$\EE_{\xi_k}$: expectation with respect to $\xi_k$ only, given $z_k$ (i.e. given $\xi_1, \ldots, \xi_{k-1}$).
+\item
+$\EE$: {\blue total expectation}, with respect to the joint distribution of all the $\xi_k$. Since $z_k$ depends only on $\xi_1, \ldots, \xi_{k-1}$,
+$$
+\EE [ g(z_{k}) ] =
+\EE_{\xi_1}\left[ \EE_{\xi_2} \left[ \ldots\EE_{\xi_{k-1}}[g(z_k)] \right] \right].
+$$
+\item
+In particular, $\EE \left[ \EE_{\xi_k}[ g(z_{k+1}) ] \right] = \EE [ g(z_{k+1}) ]$: taking the total expectation of a bound of the fundamental lemmas gives a recursion on $\EE [ g(z_k) ]$.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{SG with a fixed step}
+\small
+
+\begin{theorem}[article: 4.6]
+Under \textbf{A.1}, \textbf{A.2} (with $g_{\inf} = g^*$) and \textbf{A.3}, if SG uses a \textcolor{red}{fixed step} $\alpha_k = \overline{\alpha}$ satisfying
+\[
 0 < \overline{\alpha} \leq \frac{\mu}{LM_G},
-\label{eq:fixed_stepsize}
-\end{equation}
+\]
 then, for all $k \in \NN$,
 \begin{align*}
-\EE[ f(x_k) - f^* ] & \leq \frac{\overline{\alpha}LM}{2c\mu} + (1-\overline{\alpha}c\mu)^{k-1} \left( f(x_1) - f^* - \frac{\overline{\alpha}LM}{2c\mu} \right) \\
+\EE[ g(z_k) - g^* ] & \leq \frac{\overline{\alpha}LM}{2c\mu} + (1-\overline{\alpha}c\mu)^{k-1} \left( g(z_1) - g^* - \frac{\overline{\alpha}LM}{2c\mu} \right) \\
 & \overset{k \rightarrow \infty}{\longrightarrow} \frac{\overline{\alpha}LM}{2c\mu}.
 \end{align*}
 \end{theorem}
 
-\begin{itemize}
-	\item Converges only to a neighborhood of optimum.
-\end{itemize}
+\medskip
+
+SG with a fixed step converges, in expectation, to a {\red neighbourhood} of the optimal value only: near $z^*$, the first term of the second lemma vanishes with $\nabla g(z_k)$, the noise term does not.
 
 \end{frame}
 
-\begin{frame}{Proof}
+\begin{frame}{SG with a fixed step: proof}
 
-The moments theorem, with $\alpha_k = \overline{\alpha}$ and \eqref{eq:fixed_stepsize}, gives
+Since $\overline{\alpha} L M_G \leq \mu$, we have $\mu - \frac{1}{2} \overline{\alpha} L M_G \geq \frac{1}{2} \mu$, and the second lemma gives
 \begin{align*}
-\EE_{\xi_k}[f(x_{k+1})] - f(x_k)
-	& \leq - \overline{\alpha}\left( \mu -\frac{1}{2}\overline{\alpha} LM_G \right) \| \nabla f(x_k) \|_2^2
+\EE_{\xi_k}[g(z_{k+1})] - g(z_k)
+	& \leq -\frac{1}{2} \overline{\alpha} \mu \| \nabla g(z_k) \|_2^2
 	+ \frac{1}{2} \overline{\alpha}^2 LM \\
-	& \leq -\frac{1}{2} \overline{\alpha} \mu \| \nabla f(x_k) \|_2^2
-	+ \frac{1}{2} \overline{\alpha}^2 LM.
+	& \leq - \overline{\alpha} c \mu \left( g(z_k) - g^* \right) + \frac{1}{2} \overline{\alpha}^2 LM,
 \end{align*}
-From strong convexity, this implies
+using $\| \nabla g(z_k) \|_2^2 \geq 2c(g(z_k) - g^*)$.
+Subtracting $g^*$ from both sides and taking total expectations,
 $$
-\EE_{\xi_k}[f(x_{k+1})] - f(x_k) \leq
-- \overline{\alpha} c \mu \left( f(x_k) - f^* \right) + \frac{1}{2} \overline{\alpha}^2 LM,
-$$
-or equivalently
-$$
-\EE_{\xi_k}[f(x_{k+1})] - f^* \leq
-f(x_k) - f^* - \overline{\alpha} c \mu \left( f(x_k) - f^* \right) + \frac{1}{2} \overline{\alpha}^2 LM.
+\EE \left[ g(z_{k+1}) - g^* \right] \leq
+(1 - \overline{\alpha} c \mu) \, \EE \left[ g(z_k) - g^* \right] + \frac{1}{2} \overline{\alpha}^2 LM.
 $$
 
 \end{frame}
 
-\begin{frame}{Proof}
+\begin{frame}{SG with a fixed step: proof (cont'd)}
 
-Thus,
+Subtracting $\frac{\overline{\alpha} LM}{2c\mu}$ from both sides, and since $\frac{1}{2} \overline{\alpha}^2 LM = \overline{\alpha} c \mu \, \frac{\overline{\alpha} LM}{2c\mu}$,
 $$
-\EE \left[ \EE_{\xi_k}[f(x_{k+1})] - f^* \right] \leq
-(1 - \overline{\alpha} c \mu) \EE \left[ f(x_k) - f^* \right] + \frac{1}{2} \overline{\alpha}^2 LM,
+\EE \left[ g(z_{k+1}) - g^* \right] - \frac{\overline{\alpha} LM}{ 2c \mu}
+\leq
+(1 - \overline{\alpha} c \mu) \left( \EE \left[ g(z_k) - g^* \right] - \frac{\overline{\alpha} LM}{ 2c \mu} \right).
 $$
-or
-\begin{align*}
-\EE \left[ f(x_{k+1}) - f^* \right] - \frac{\overline{\alpha} LM}{ 2c \mu}
-& \leq
-(1 - \overline{\alpha} c \mu) \left( \EE \left[ f(x_k) - f^* \right] - \frac{\overline{\alpha} LM}{ 2c \mu} \right) \\
-& \leq
-(1 - \overline{\alpha} c \mu)^{k-1} \left( \EE \left[ f(x_1) - f^* \right] - \frac{\overline{\alpha} LM}{ 2c \mu} \right) \\
-& \overset{k \rightarrow \infty}{\longrightarrow} \frac{\overline{\alpha}LM}{2c\mu},
-\end{align*}
-as
+This is a {\blue contraction}, as, with $M_G \geq \mu^2$ and $c \leq L$,
 $$
 0 < \overline{\alpha} c \mu \leq \frac{c\mu^2}{LM_G}
-\leq \frac{c\mu^2}{L\mu^2} \leq 1.
+\leq \frac{c\mu^2}{L\mu^2} = \frac{c}{L} \leq 1.
 $$
-	
+Applying it $k-1$ times from $z_1$,
+$$
+\EE \left[ g(z_{k}) - g^* \right] - \frac{\overline{\alpha} LM}{ 2c \mu}
+\leq
+(1 - \overline{\alpha} c \mu)^{k-1} \left( g(z_1) - g^* - \frac{\overline{\alpha} LM}{ 2c \mu} \right)
+\overset{k \rightarrow \infty}{\longrightarrow} 0. \qquad \square
+$$
+
 \end{frame}
 
-\begin{frame}{SG with fixed stepsize}
+\begin{frame}{SG with a fixed step: interpretation}
 
 \begin{itemize}
-	\item If noise \(M=0\), recovers linear convergence.
-	\item If \(M>0\), noise limits accuracy.
+	\item Without noise, $M = 0$ (or noise decreasing with $\| \nabla g(z_k) \|_2^2$): linear convergence to $g^*$. With an unbiased, exact gradient, $\mu = 1$ and $M_G = 1$, and the condition becomes $\overline{\alpha} \in (0, 1/L]$: the classical result for the gradient method.
+	\item With noise, $M > 0$: linear convergence to a neighbourhood of $g^*$, after which the noise prevents further progress.
+	\item A smaller step brings the limit $\frac{\overline{\alpha} LM}{2c\mu}$ closer to $g^*$, but slows down the contraction $1 - \overline{\alpha} c \mu$.
+	\item {\blue Condition numbers}. With $\mu = 1$ and $M_V = 0$, the largest step $\overline{\alpha} = 1/L$ gives the contraction factor $1 - c/L$ and the limit $\frac{1}{2} \frac{M}{c}$: the ratios $L/c$ and $M/c$ govern the behaviour of SG.
 \end{itemize}
-	
+
 \end{frame}
 
-%\begin{frame}{SG with diminishing stepsizes}
-%	\begin{itemize}
-%		\item Halving \(\alpha\) eventually halves \(F(w_k)-F^\star\).
-%		\item Overall rate: \( O(1/k) \).
-%	\end{itemize}
-%\end{frame}
+\begin{frame}{Halving the step}
 
-%\begin{frame}{Minibatching}
-%	Using minibatches with stepsize \( \alpha_k \):
-	
-%	\begin{itemize}
-%		\item Variance decreases as \(1/b\) (batch size).
-%		\item Implementation advantages on GPUs.
-%	\end{itemize}
-%\end{frame}
+\begin{columns}[c]
+\begin{column}{0.48\textwidth}
+\small
+Common practice: run SG with a fixed step and, when progress stalls, halve it.
+Let $G_\alpha := \frac{\alpha LM}{2c\mu}$, the limit of the theorem.
+Run with $\alpha_r$ until $\EE[g(z_k) - g^*] \leq 2 G_{\alpha_r}$, then set $\alpha_{r+1} = \alpha_r / 2$.
+
+\medskip
+
+A phase starts from a gap of $4 G_{\alpha_r}$ and ends at $2 G_{\alpha_r}$: the excess over $G_{\alpha_r}$ must drop from $3 G_{\alpha_r}$ to $G_{\alpha_r}$, which takes
+\[
+k_{r+1} - k_r \geq \frac{\log 3}{- \log(1 - \alpha_r c \mu)} \approx \frac{\log 3}{\alpha_r c \mu}
+\]
+iterations, twice as many as the previous phase. Halving the gap doubles the number of iterations: an effective rate in $O(1/k)$, the rate of $\alpha_k = \alpha_1 / k$.
+\end{column}
+\begin{column}{0.5\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=7.2cm, height=4.8cm, xmin=0, xmax=7.6, ymin=0, ymax=4.3,
+  axis lines=left, xtick={1,3,7}, xticklabels={$k_2$, $k_3$, $k_4$}, ytick=\empty,
+  xlabel={\scriptsize $k$}, ylabel={\scriptsize $\EE[g(z_k)] - g^*$}, clip=false]
+\addplot[blue, thick, domain=0:1, samples=40] {1 + 3*exp(-ln(3)*x)};
+\addplot[blue, thick, domain=1:3, samples=50] {0.5 + 1.5*exp(-ln(3)*(x-1)/2)};
+\addplot[blue, thick, domain=3:7, samples=60] {0.25 + 0.75*exp(-ln(3)*(x-3)/4)};
+\addplot[gray, dashed, domain=0:1] {1};
+\addplot[gray, dashed, domain=1:3] {0.5};
+\addplot[gray, dashed, domain=3:7] {0.25};
+\addplot[red, densely dotted, thick, domain=0.5:7.5, samples=60] {4/(x+1)};
+\node[gray, above] at (axis cs:0.5,1) {\scriptsize $G_{\alpha_1}$};
+\node[gray, above] at (axis cs:2,0.5) {\scriptsize $G_{\alpha_1/2}$};
+\node[gray, right] at (axis cs:7,0.25) {\scriptsize $G_{\alpha_1/4}$};
+\node[blue, right] at (axis cs:0.15,3.4) {\scriptsize $\alpha_1$};
+\node[blue, above right] at (axis cs:1.2,1.6) {\scriptsize $\alpha_1/2$};
+\node[blue, above] at (axis cs:4.2,0.85) {\scriptsize $\alpha_1/4$};
+\node[red, right] at (axis cs:5.6,0.95) {\scriptsize $\propto 1/k$};
+\end{axis}
+\end{tikzpicture}
+
+{\footnotesize Schematic, after figure 4.1 of the article.}
+
+\medskip
+
+\small
+\raggedright
+If one waits long enough with each step, $g^* \approx 2 g_{\alpha/2} - g_\alpha$, where $g_\alpha$ is the limiting value of $\EE[g(z_k)]$ with step $\alpha$.
+\end{column}
+\end{columns}
+
+\end{frame}
+
+\begin{frame}{SG with diminishing steps}
+
+\begin{theorem}[article: 4.7]
+Under \textbf{A.1}, \textbf{A.2} (with $g_{\inf} = g^*$) and \textbf{A.3}, if SG uses the steps
+\[
+\alpha_k = \frac{\beta}{\gamma + k}
+\quad \text{for some } \beta > \frac{1}{c\mu} \text{ and } \gamma > 0 \text{ such that } \alpha_1 \leq \frac{\mu}{LM_G},
+\]
+then, for all $k \in \NN$,
+\[
+\EE[ g(z_k) - g^* ] \leq \frac{\nu}{\gamma + k},
+\quad \text{where} \quad
+\nu := \max \left\{ \frac{\beta^2 LM}{2(\beta c \mu - 1)}, \ (\gamma + 1)(g(z_1) - g^*) \right\}.
+\]
+\end{theorem}
+
+\begin{itemize}
+\item
+The steps decrease in $1/k$, from the same maximal step as with a fixed step, and satisfy the Robbins--Monro conditions.
+\item
+They must not decrease too fast: $\beta > 1/(c\mu)$.
+\item
+The bound on the gap remains proportional to the step: $\frac{\nu}{\gamma + k} = \frac{\nu}{\beta} \alpha_k$.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{SG with diminishing steps: proof}
+
+Since $\alpha_k L M_G \leq \alpha_1 L M_G \leq \mu$, the beginning of the previous proof applies:
+\[
+\EE[g(z_{k+1}) - g^*] \leq (1 - \alpha_k c\mu) \, \EE[g(z_k) - g^*] + \frac{1}{2}\alpha_k^2 LM,
+\qquad 0 \leq 1 - \alpha_k c \mu < 1.
+\]
+Induction on $k$. The bound holds for $k = 1$ by definition of $\nu$. If it holds for some $k \geq 1$, let $\hat{k} := \gamma + k$; then $\alpha_k = \beta / \hat{k}$ and
+\begin{align*}
+\EE[g(z_{k+1}) - g^*]
+& \leq \left( 1 - \frac{\beta c \mu}{\hat{k}} \right) \frac{\nu}{\hat{k}} + \frac{\beta^2 LM}{2 \hat{k}^2}
+= \frac{\hat{k} - 1}{\hat{k}^2} \nu
+\underbrace{- \frac{\beta c \mu - 1}{\hat{k}^2} \nu + \frac{\beta^2 LM}{2 \hat{k}^2}}_{\leq\, 0 \text{ by definition of } \nu} \\
+& \leq \frac{\hat{k} - 1}{\hat{k}^2} \nu \leq \frac{\nu}{\hat{k} + 1} = \frac{\nu}{\gamma + k + 1},
+\end{align*}
+since $\hat{k}^2 \geq (\hat{k} + 1)(\hat{k} - 1)$. \hfill $\square$
+
+\end{frame}
+
+\begin{frame}{SG with diminishing steps: remarks}
+
+\begin{itemize}
+\item
+{\blue Role of strong convexity}. The fixed step is bounded independently of $c$, but $\beta > 1/(c\mu)$ is critical for the $O(1/k)$ rate. Nemirovski et al. (2009) give a deterministic one-dimensional quadratic where $c$ is overestimated, hence $\beta$ underestimated: after $10^9$ iterations, the distance to the solution still exceeds $10^{-2}$.
+\item
+{\blue Role of the starting point}. Running first SG with a fixed step $\overline{\alpha}$, until $g(z_1) - g^* \leq \overline{\alpha} LM / (2c\mu)$, then starting the diminishing steps with $\alpha_1 = \overline{\alpha}$, makes the first term of $\nu$ dominant.
+\item
+{\blue Best constants}. With the largest first step, $\alpha_1 = \mu / (LM_G)$, and $\beta = 2/(c\mu)$, which minimizes the first term of $\nu$,
+\[
+\nu = \frac{\beta^2 LM}{2(\beta c\mu - 1)} = \frac{2}{\mu^2} \, \frac{L}{c} \, \frac{M}{c}:
+\]
+the ratios $L/c$ and $M/c$ again.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Back to the rate of SA}
+\small
+
+Theorem 4.7 bounds the {\it objective} gap; it also bounds the error on the iterate.
+By \textbf{A.3} at $z^*$, where $\nabla g(z^*) = 0$,
+\[
+\frac{c}{2} \| z_k - z^* \|_2^2 \leq g(z_k) - g^*,
+\qquad \text{so} \qquad
+\EE \left[ \| z_k - z^* \|_2^2 \right] \leq \frac{2\nu}{c(\gamma + k)}.
+\]
+By Markov's inequality, $P \left[ \sqrt{k} \| z_k - z^* \|_2 > \delta \right] \leq \frac{k \, \EE [ \| z_k - z^* \|_2^2 ]}{\delta^2} \leq \frac{2\nu}{c \delta^2}$ for all $k$:
+\[
+z_k - z^* = O_p(k^{-1/2}),
+\]
+the rate of the CLT of Kim, Pasupathy and Henderson. Simple SG computes one sample gradient per iteration: $k$ is proportional to the computing time $C$.
+
+\medskip
+
+{\blue Lower bound}. For a strongly convex objective, no algorithm making $k$ calls to an oracle that returns noisy gradients can guarantee an accuracy better than $\Omega(1/k)$ (Agarwal et al., 2012; Raginsky and Rakhlin, 2011): SG is optimal, up to constant factors, among the methods that only see noisy gradients, on $g$ as on $\hat{g}_N$. On $\hat{g}_N$, a method that knows when a draw is reused escapes this bound (gradient aggregation, below).
+
+\end{frame}
+
+\begin{frame}{Mini-batches: a trade-off}
+\small
+
+Mini-batches of constant size $N_{\rm mb} \ll N$: an iteration costs $N_{\rm mb}$ sample gradients, and the variance, hence $M$ and $M_V$, is divided by $N_{\rm mb}$.
+
+\medskip
+
+With a fixed step, Theorem 4.6 gives:
+
+\medskip
+
+\centering
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{lccc}
+& cost per iteration & limit of the bound & contraction factor \\ \hline
+mini-batch, step $\overline{\alpha}$ & $N_{\rm mb}$ & $\dfrac{\overline{\alpha} LM}{2c\mu N_{\rm mb}}$ & $1 - \overline{\alpha} c\mu$ \\
+simple SG, step $\overline{\alpha}/N_{\rm mb}$ & $1$ & $\dfrac{\overline{\alpha} LM}{2c\mu N_{\rm mb}}$ & $1 - \dfrac{\overline{\alpha} c\mu}{N_{\rm mb}}$ \\ \hline
+\end{tabular}
+
+\medskip
+
+\raggedright
+Simple SG needs $N_{\rm mb}$ times more iterations, each $N_{\rm mb}$ times cheaper: the same total work.
+
+\medskip
+
+\begin{itemize}
+\item
+The higher cost of a mini-batch cannot always be offset by a step $N_{\rm mb}$ times larger: all steps must remain below $\mu/(LM_G) \leq 1/(\mu L)$.
+\item
+The benefits of mini-batches are practical: parallelism, GPU processors. Growing mini-batches can also replace diminishing steps (noise reduction, below).
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Nonconvex objectives}
+\small
+
+Nonconvex objectives are pervasive, e.g. in deep learning: critical points can be local minimizers or saddle points, and form manifolds. The guarantees are weaker: SG goes to critical points.
+
+\begin{theorem}[article: 4.8]
+Under \textbf{A.1} and \textbf{A.2}, if SG uses a fixed step $0 < \overline{\alpha} \leq \frac{\mu}{LM_G}$, then, for all $K \in \NN$,
+\[
+\EE \left[ \frac{1}{K} \sum_{k=1}^K \| \nabla g(z_k) \|_2^2 \right]
+\leq \frac{\overline{\alpha} LM}{\mu} + \frac{2(g(z_1) - g_{\inf})}{K\mu\overline{\alpha}}
+\overset{K \rightarrow \infty}{\longrightarrow} \frac{\overline{\alpha} LM}{\mu}.
+\]
+\end{theorem}
+
+{\it Proof.} The total expectation of the second lemma gives $\EE[g(z_{k+1})] - \EE[g(z_k)] \leq - \frac{1}{2} \mu \overline{\alpha} \, \EE [ \| \nabla g(z_k) \|_2^2 ] + \frac{1}{2} \overline{\alpha}^2 LM$. Summing over $k = 1, \ldots, K$, with $\EE[g(z_{K+1})] \geq g_{\inf}$,
+\[
+g_{\inf} - g(z_1) \leq - \frac{1}{2} \mu \overline{\alpha} \sum_{k=1}^K \EE \left[ \| \nabla g(z_k) \|_2^2 \right] + \frac{1}{2} K \overline{\alpha}^2 LM. \qquad \square
+\]
+
+\end{frame}
+
+\begin{frame}{Nonconvex objectives: interpretation}
+
+\begin{itemize}
+\item
+If $M = 0$, the sum $\sum_k \| \nabla g(z_k) \|_2^2$ is finite in expectation: $\nabla g(z_k) \rightarrow 0$, the classical result for the gradient method.
+\item
+If $M > 0$, the average of the squared gradient norms is small: SG spends more and more time in regions where the gradient is small, and the gradient cannot often be large.
+\item
+The noise again limits the accuracy: a smaller step makes the limit $\overline{\alpha} LM/\mu$ smaller, but slows down the convergence of the second term, in $1/(K\overline{\alpha})$.
+\end{itemize}
+
+\medskip
+
+The noise of SG seems to help navigating among local minimizers and saddle points, and more noise sometimes helps the optimization; the theoretical understanding of these facts remains weak.
+
+\end{frame}
+
+\begin{frame}{Nonconvex objectives: diminishing steps}
+
+\begin{theorem}[article: 4.10]
+Under \textbf{A.1} and \textbf{A.2}, if the steps satisfy the Robbins--Monro conditions, then, with $A_K := \sum_{k=1}^K \alpha_k$,
+\[
+\lim_{K \rightarrow \infty} \EE \left[ \sum_{k=1}^K \alpha_k \| \nabla g(z_k) \|_2^2 \right] < \infty
+\qquad \text{and} \qquad
+\EE \left[ \frac{1}{A_K} \sum_{k=1}^K \alpha_k \| \nabla g(z_k) \|_2^2 \right] \overset{K \rightarrow \infty}{\longrightarrow} 0.
+\]
+\end{theorem}
+
+{\it Proof.} As $\alpha_k \rightarrow 0$, we can assume $\alpha_k L M_G \leq \mu$; as before,
+$\sum_{k=1}^K \alpha_k \EE \left[ \| \nabla g(z_k) \|_2^2 \right] \leq \frac{2(g(z_1) - g_{\inf})}{\mu} + \frac{LM}{\mu} \sum_{k=1}^K \alpha_k^2$, whose right-hand side has a finite limit; and $A_K \rightarrow \infty$. \hfill $\square$
+
+\medskip
+
+Unlike Theorem 4.8, the weighted average of the squared gradient norms vanishes, even with noise ($M > 0$).
+
+\end{frame}
+
+\begin{frame}{Nonconvex objectives: diminishing steps (cont'd)}
+
+Consequences of Theorem 4.10:
+\begin{itemize}
+\item
+$\liminf_{k \rightarrow \infty} \EE \left[ \| \nabla g(z_k) \|_2^2 \right] = 0$ (Theorem 4.9): the gradient norms cannot stay away from zero, even with noise.
+\item
+If $k(K)$ is drawn in $\{1, \ldots, K\}$ with probabilities proportional to $\alpha_1, \ldots, \alpha_K$, then $\| \nabla g(z_{k(K)}) \|_2 \rightarrow 0$ in probability (Corollary 4.11).
+\item
+If moreover $g$ is twice differentiable and $z \mapsto \| \nabla g(z) \|_2^2$ has a Lipschitz continuous gradient, then $\lim_{k \rightarrow \infty} \EE \left[ \| \nabla g(z_k) \|_2^2 \right] = 0$ (Corollary 4.12).
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Large-scale learning: SA or SAA}
+
+Article, section 4.4, after Bottou and Bousquet (2008). Setting: an unlimited supply of draws, a limited computing time $T_{\max}$.
+
+\medskip
+
+Let $z^*$ minimize $g$, $z_N^*$ minimize the SAA $\hat{g}_N$ (deck~09), and $\tilde{z}_N$ be the point returned by an algorithm on $\hat{g}_N$ when the time is exhausted, with accuracy $\epsilon := \EE[\hat{g}_N(\tilde{z}_N) - \hat{g}_N(z_N^*)]$. The error splits into
+\[
+\calE(N, \epsilon) := \EE[ g(\tilde{z}_N) - g^* ]
+= \underbrace{\EE[ g(z_N^*) - g^* ]}_{\text{estimation (deck 09)}}
++ \underbrace{\EE[ g(\tilde{z}_N) - g(z_N^*) ]}_{\text{optimization}},
+\]
+and one solves
+\[
+\min_{N, \epsilon} \ \calE(N, \epsilon) \quad \text{s.t.} \quad T(N, \epsilon) \leq T_{\max}.
+\]
+{\footnotesize In machine learning, a third term, the approximation error, measures the choice of the family of models, fixed here.}
+
+\end{frame}
+
+\begin{frame}{Large-scale learning: batch versus stochastic}
+
+Worst-case bounds (uniform laws of large numbers): $\calE(N, \epsilon) = O\left( \sqrt{\log(N)/N} + \epsilon \right)$, or $O\left( \log(N)/N + \epsilon \right)$ under conditions. The article works with
+\[
+\calE(N, \epsilon) \sim \frac{1}{N} + \epsilon,
+\]
+the fastest rate compatible with elementary statistics (Cramér--Rao). The time constraint is active: more time always allows a smaller $\epsilon$.
+
+\medskip
+
+\begin{itemize}
+\item
+{\blue Simple SG}: $\epsilon$-optimality in time $T(N, \epsilon) \sim 1/\epsilon$, independently of $N$. One should use as many draws as possible: each draw is used once, so $N \sim T_{\max}$, and the error is of order $1/T_{\max}$.
+\item
+{\blue Batch gradient}: $T(N, \epsilon) \sim N \log(1/\epsilon)$, so $N \sim T_{\max} / \log(1/\epsilon)$. Minimizing $\log(1/\epsilon)/T_{\max} + \epsilon$ gives $\epsilon \sim 1/T_{\max}$.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Large-scale learning: conclusion}
+
+\centering
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{lcc}
+& Batch & Stochastic \\ \hline
+$T(N, \epsilon)$ & $N \log(1/\epsilon)$ & $1/\epsilon$ \\
+$N^*$ & $T_{\max} / \log(T_{\max})$ & $T_{\max}$ \\
+$\calE^*$ & $\log(T_{\max})/T_{\max} + 1/T_{\max}$ & $1/T_{\max}$ \\ \hline
+\end{tabular}
+
+\medskip
+
+\raggedright
+Processing more draws beats optimizing more thoroughly, and the effect grows if the estimation error decreases more slowly than $1/N$. In this big-data regime, SA is the better method; deck~10 shows how SAA can adapt the sample size to recover efficiency.
+
+\end{frame}
+
+\begin{frame}{The asymptotic performance of SG is fragile}
+\small
+
+\begin{itemize}
+\item
+{\blue Diminishing steps are tricky}. With $\alpha_k = \beta/(\gamma + k)$, SG converges very slowly if $\beta < 1/(c\mu)$, and $c$ is rarely known: a regularization term $\frac{\lambda}{2} \| z \|_2^2$ gives $c \geq \lambda$, but $\lambda$ should decrease as $N$ increases.
+\item
+{\blue Too large steps}. If $\overline{\alpha} > 2\mu/(LM_G)$, the first term of the second lemma becomes positive: no decrease is guaranteed, and SG usually diverges.
+\item
+In practice, constant steps are often used, sometimes with the halving protocol.
+\item
+{\blue Ill-conditioning}. The constants grow with $L/c$ and $M/c$; rescaling the directions with curvature information can reduce them (second-order methods).
+\item
+{\blue Distributed computing}. SG updates $z$ with high frequency: it is hard to parallelize, and slows down with delayed updates. Communication overheads leave room for methods with costlier iterations.
+\item
+{\blue Faster alternatives} on $\hat{g}_N$: knowing that a draw was already used allows linear rates (gradient aggregation); dynamic sampling matches the work complexity of SG.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Beyond SG}
+
+Sources: article, sections 3.4, 5 and 6; tutorial, part III (F.E.~Curtis, ICML 2016).
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, every node/.style={font=\footnotesize}]
+  \node[draw, rounded corners, fill=blue!10] (sg) at (0,0) {stochastic gradient};
+  \node[draw, rounded corners, fill=blue!10] (bg) at (8.4,0) {batch gradient};
+  \node[draw, rounded corners, fill=blue!10] (sn) at (0,-3.6) {stochastic Newton};
+  \node[draw, rounded corners, fill=blue!10] (bn) at (8.4,-3.6) {batch Newton};
+  \draw[->, thick, red] (sg) -- node[above] {noise reduction: better rate} (bg);
+  \draw[->, thick, blue] (sg) -- node[left, align=right] {second-order:\\better constant} (sn);
+  \draw[->, dashed] (sg) -- (bn);
+  \node[align=right, anchor=north east, red] at (7.9,-0.35) {dynamic sampling\\gradient aggregation\\iterate averaging};
+  \node[align=left, anchor=north west, blue] at (0.35,-1.25) {diagonal scaling\\natural gradient\\Gauss--Newton\\quasi-Newton\\Hessian-free Newton};
+\end{tikzpicture}
+\end{center}
+
+SG has a sublinear rate, and constants that depend on $L/c$. Noise reduction improves the rate; rescaling by second-order information improves the constant. Second-order methods in turn need mini-batches to be efficient: the whole plane is worth exploring, also for nonconvex problems.
+
+\end{frame}
+
+\begin{frame}{The ideal: linear convergence of the batch gradient method}
+
+With exact gradients and $\alpha = 1/L$, the consequence of \textbf{A.1} with $y = z_k - \frac{1}{L} \nabla g(z_k)$ gives
+\[
+g(z_{k+1}) - g^* \leq g(z_k) - g^* - \frac{1}{2L} \| \nabla g(z_k) \|_2^2,
+\]
+and \textbf{A.3} gives $\| \nabla g(z_k) \|_2^2 \geq 2c (g(z_k) - g^*)$, so that
+\[
+g(z_{k+1}) - g^* \leq \left( 1 - \frac{c}{L} \right) \left( g(z_k) - g^* \right).
+\]
+
+\medskip
+
+\begin{itemize}
+\item
+SG: fast initial improvement, cheap iterations.
+\item
+Batch gradient: linear rate in the long run, expensive iterations.
+\end{itemize}
+$\Rightarrow$ {\red accumulate increasingly accurate gradient information} during the optimization. If the accuracy increases too slowly, the linear rate is lost; too fast, the optimal work complexity is lost.
+
+\end{frame}
+
+\begin{frame}{Reducing the noise at a geometric rate}
+
+\begin{theorem}[article: 5.1]
+Assume \textbf{A.1}, \textbf{A.2} (with $g_{\inf} = g^*$) and \textbf{A.3}, but with \textbf{A.2}\,c) replaced by
+\[
+\var_{\xi_k}[d(z_k, \xi_k)] \leq M \zeta^{k-1} \qquad \text{for some } M \geq 0 \text{ and } \zeta \in (0,1).
+\]
+If SG uses a fixed step $0 < \overline{\alpha} \leq \min \left\{ \frac{\mu}{L\mu_G^2}, \frac{1}{c\mu} \right\}$, then, for all $k \in \NN$,
+\[
+\EE[g(z_k) - g^*] \leq \omega \rho^{k-1},
+\]
+where
+\[
+\omega := \max \left\{ \frac{\overline{\alpha} LM}{c\mu}, g(z_1) - g^* \right\}
+\quad \text{and} \quad
+\rho := \max \left\{ 1 - \frac{\overline{\alpha} c \mu}{2}, \zeta \right\} < 1.
+\]
+\end{theorem}
+
+\end{frame}
+
+\begin{frame}{Reducing the noise at a geometric rate: proof}
+
+{\it Proof (sketch).} As for Theorem 4.6, with $\EE_{\xi_k}[\|d(z_k, \xi_k)\|_2^2] \leq \mu_G^2 \|\nabla g(z_k)\|_2^2 + M\zeta^{k-1}$:
+\[
+\EE[g(z_{k+1}) - g^*] \leq (1 - \overline{\alpha} c \mu) \, \EE[g(z_k) - g^*] + \frac{1}{2} \overline{\alpha}^2 LM \zeta^{k-1},
+\]
+the recursion of the batch gradient method, up to the last term, with $1 - \overline{\alpha} c\mu \geq 0$ since $\overline{\alpha} \leq 1/(c\mu)$. By induction, if $\EE[g(z_k) - g^*] \leq \omega \rho^{k-1}$, then, with $\zeta \leq \rho$ and $\frac{1}{2} \overline{\alpha}^2 LM \leq \frac{1}{2} \overline{\alpha} c\mu \, \omega$,
+\[
+\EE[g(z_{k+1}) - g^*] \leq \omega \rho^{k-1} \left( 1 - \overline{\alpha} c\mu + \frac{\overline{\alpha} c\mu}{2} \right)
+= \omega \rho^{k-1} \left( 1 - \frac{\overline{\alpha} c\mu}{2} \right) \leq \omega \rho^k. \qquad \square
+\]
+
+\medskip
+
+The rate of noise reduction is tied to the rate of the optimization.
+
+\end{frame}
+
+\begin{frame}{Dynamic sampling}
+
+Mini-batches of geometrically increasing sizes, with a fixed step:
+\[
+z_{k+1} = z_k - \overline{\alpha} \, \frac{1}{N_k} \sum_{i=1}^{N_k} \nabla_z G(z_k, \xi_{k,i}),
+\qquad N_k = \lceil \tau^{k-1} \rceil, \quad \tau > 1.
+\]
+With independent draws and sample gradients of variance at most $M$, $\var_{\xi_k}[d(z_k, \xi_k)] \leq M/N_k \leq M \tau^{-(k-1)}$: Theorem 5.1 applies with $\mu = \mu_G = 1$ and $\zeta = 1/\tau$ (Corollary 5.2), and the gap {\red decreases linearly} with the iterations.
+
+\end{frame}
+
+\begin{frame}{Dynamic sampling: work complexity}
+
+The cost of an iteration grows without bound, but:
+\begin{theorem}[article: 5.3]
+Under the assumptions of Theorem 5.1, with $\tau \in \left( 1, (1 - \overline{\alpha} c\mu/2)^{-1} \right]$, the total number of sample gradients needed to obtain $\EE[g(z_k) - g^*] \leq \epsilon$ is $O(1/\epsilon)$, as for SG.
+\end{theorem}
+Then $\rho = 1/\tau$: about $\log(\omega/\epsilon) / \log \tau$ iterations, and a total of $\sum_j \tau^{j-1}$ of order $\omega / \epsilon$.
+
+\medskip
+
+As for retrospective approximation (deck~10), the sample sizes grow geometrically: for a linearly convergent method, the growth must be geometric; for a sublinear one, no growth rate is efficient; for a superlinear one, slightly faster than geometric (Pasupathy et al., 2018).
+
+\end{frame}
+
+\begin{frame}{Dynamic sampling in practice}
+\small
+
+Choosing $\tau$ requires experimentation. An alternative adapts $N_k$ to the information collected during the optimization.
+
+\begin{itemize}
+\item
+$d(z_k, \xi_k)$ is a descent direction if, for some $\chi \in [0, 1)$,
+\[
+\| d(z_k, \xi_k) - \nabla g(z_k) \|_2 \leq \chi \| d(z_k, \xi_k) \|_2:
+\]
+then $\nabla g(z_k)^T d(z_k, \xi_k) \geq (1 - \chi) \| d(z_k, \xi_k) \|_2^2 > 0$.
+\item
+This test involves $\nabla g(z_k)$, but, for an unbiased mini-batch, $\EE [ \| d(z_k, \xi_k) - \nabla g(z_k) \|_2^2 ] = \var_{\xi_k}[d(z_k, \xi_k)]$, estimated by the sample variance
+\[
+\varphi_k := \frac{1}{N_k} \operatorname{trace} \left( \cov \left( \nabla_z G(z_k, \xi_{k,1}), \ldots, \nabla_z G(z_k, \xi_{k,N_k}) \right) \right).
+\]
+\item
+Test $\varphi_k \leq \chi^2 \| d(z_k, \xi_k) \|_2^2$; if it fails, increase $N_k$. As a backup, impose a geometric growth if the test makes $N_k$ grow too slowly.
+\end{itemize}
+
+\medskip
+
+The idea is the one of the adaptive trust-region methods of deck~10: compare the accuracy of the estimates with the progress they are used for.
+Dynamic sampling is not yet widely used in machine learning.
+
+\end{frame}
+
+\begin{frame}{Gradient aggregation: SVRG}
+
+Finite sum, the SAA problem: $\hat{g}_N(z) = \frac{1}{N} \sum_{i=1}^N G_i(z)$, with $G_i := G(\cdot, \xi_i)$. Idea: store gradients, and reuse or revise them.
+
+\medskip
+
+{\blue Stochastic variance reduced gradient} (Johnson and Zhang, 2013):
+\begin{algorithmic}
+\For{$k = 1, 2, \ldots$}
+\State Compute the batch gradient $\nabla \hat{g}_N(z_k)$; set $\tilde{z}_1 \leftarrow z_k$.
+\For{$j = 1, \ldots, J$}
+\State Choose $i_j$ uniformly in $\{1, \ldots, N\}$.
+\State $\tilde{d}_j \leftarrow \nabla G_{i_j}(\tilde{z}_j) - \left( \nabla G_{i_j}(z_k) - \nabla \hat{g}_N(z_k) \right)$; \quad $\tilde{z}_{j+1} \leftarrow \tilde{z}_j - \alpha \tilde{d}_j$.
+\EndFor
+\State (a) $z_{k+1} \leftarrow \tilde{z}_{J+1}$; or (b) $z_{k+1} \leftarrow \frac{1}{J} \sum_{j=1}^J \tilde{z}_{j+1}$; or (c) $z_{k+1} \leftarrow \tilde{z}_{j+1}$, $j$ uniform in $\{1, \ldots, J\}$.
+\EndFor
+\end{algorithmic}
+
+\end{frame}
+
+\begin{frame}{SVRG: properties}
+
+\begin{itemize}
+\item
+$\nabla G_{i_j}(z_k) - \nabla \hat{g}_N(z_k)$ is the error of the draw $i_j$ at $z_k$, of zero mean: $\tilde{d}_j$ is an unbiased estimator of $\nabla \hat{g}_N(\tilde{z}_j)$, of smaller variance than $\nabla G_{i_j}(\tilde{z}_j)$ while $\tilde{z}_j$ remains close to $z_k$.
+\item
+If $\hat{g}_N$ is strongly convex and $\alpha$ and $J$ satisfy
+\[
+\rho := \frac{1}{1 - 2\alpha L} \left( \frac{1}{J c \alpha} + 2 L \alpha \right) < 1,
+\]
+options (b) and (c) give $\EE[\hat{g}_N(z_{k+1}) - v_N] \leq \rho \, \EE[\hat{g}_N(z_k) - v_N]$: {\red linear convergence} of the outer iterates.
+\item
+An outer iteration costs $2J + N$ sample gradients: comparable to a full gradient iteration.
+\item
+In practice, SG is more efficient during the first epochs, SVRG once the iterates approach the solution, when a high accuracy is required. Without knowledge of $L$ and $c$, $\alpha$ and $J$ are chosen by experimentation.
+\end{itemize}
+
+\medskip
+
+{\footnotesize An {\it epoch} is a pass through the $N$ draws.}
+
+\end{frame}
+
+\begin{frame}{Gradient aggregation: SAGA and SAG}
+
+{\blue SAGA} (Defazio, Bach and Lacoste-Julien, 2014) stores $\nabla G_i(z_{[i]})$ for all $i$, where $z_{[i]}$ is the last iterate at which $\nabla G_i$ was evaluated (initially, $z_1$). At iteration $k$:
+\begin{itemize}
+\item
+choose $j$ uniformly in $\{1, \ldots, N\}$ and compute $\nabla G_j(z_k)$;
+\item
+$d_k \leftarrow \nabla G_j(z_k) - \nabla G_j(z_{[j]}) + \frac{1}{N} \sum_{i=1}^N \nabla G_i(z_{[i]})$, an unbiased estimator of $\nabla \hat{g}_N(z_k)$;
+\item
+store $\nabla G_j(z_k)$ in place of $\nabla G_j(z_{[j]})$, and set $z_{k+1} \leftarrow z_k - \alpha d_k$.
+\end{itemize}
+
+\medskip
+
+After the initialization, an iteration costs one sample gradient, as SG. With $\alpha = 1/(2(cN + L))$,
+\[
+\EE \left[ \| z_k - z_N^* \|_2^2 \right] \leq \left( 1 - \frac{c}{2(cN + L)} \right)^k \left( \| z_1 - z_N^* \|_2^2 + \frac{N D}{cN + L} \right),
+\quad D := \hat{g}_N(z_1) - v_N;
+\]
+$\alpha = 1/(3L)$ gives a similar result when $c$ is unknown.
+Storing $N$ vectors can be prohibitive; if $G_i(z) = \phi(x_i^T z)$ (logistic or least-squares regression), $N$ scalars suffice.
+
+\end{frame}
+
+\begin{frame}{Gradient aggregation: assessment}
+
+{\blue SAG} (Schmidt, Le Roux and Bach, 2017), the origin of SAGA, uses $\frac{1}{N} \big( \nabla G_j(z_k) - \nabla G_j(z_{[j]}) + \sum_i \nabla G_i(z_{[i]}) \big)$: biased, but also linearly convergent.
+
+\medskip
+
+With $\kappa := L/c$, the computing times to reach an $\epsilon$-optimal solution are
+\[
+T_{\rm SG}(N, \epsilon) \sim \frac{\kappa^2}{\epsilon} \ \left( \text{often } \frac{\kappa}{\epsilon} \text{ in practice} \right),
+\qquad
+T_{\rm SVRG, SAGA, SAG}(N, \epsilon) \sim (N + \kappa) \log \frac{1}{\epsilon}.
+\]
+\begin{itemize}
+\item
+The second one grows with $N$: for very large $N$, gradient aggregation behaves as a batch method, and the analysis of the large-scale setting favours SG. If $\kappa$ is close to 1, SG reaches the optimal test error within a single epoch.
+\item
+In the regime $\kappa \gg N$, gradient aggregation may be superior, and easier to tune.
+\item
+These methods minimize $\hat{g}_N$: they solve the SAA problem faster, but the estimation error $z_N^* - z^*$ of deck~09 remains.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Iterate averaging}
+\small
+
+SG iterates oscillate around the minimizers. Average them, without effect on the iterates:
+\[
+z_{k+1} = z_k - \alpha_k d(z_k, \xi_k),
+\qquad
+\tilde{z}_{k+1} = \frac{1}{k+1} \sum_{j=1}^{k+1} z_j \quad \text{(running average)}.
+\]
+\begin{itemize}
+\item
+With $\alpha_k = O(1/k)$, averaging brings no improvement.
+\item
+With longer steps, $\alpha_k = O(1/k^a)$, $a \in (\frac{1}{2}, 1)$, on a strongly convex objective,
+\[
+\EE[\| z_k - z^* \|_2^2] = O(1/k^a)
+\qquad \text{but} \qquad
+\EE[\| \tilde{z}_k - z^* \|_2^2] = O(1/k),
+\]
+in some cases with an {\red optimal constant}: no rescaling of the steps by a positive definite matrix can improve the asymptotic rate or constant. The adverse effects of ill-conditioning disappear, as with a second-order method whose Hessian approximations tend to $\nabla^2 g(z^*)$.
+\item
+This asymptotic behaviour is difficult to achieve in practice. Averaging appears in the robust SA and mirror descent SA methods of Nemirovski et al. (2009), and in Nesterov's primal-dual averaging.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Second-order methods: scale invariance}
+
+The gradient method is not invariant to linear transformations. With $z = B\tilde{z}$, $B$ symmetric positive definite, the gradient method on $\tilde{z} \mapsto g(B\tilde{z})$ is $\tilde{z}_{k+1} = \tilde{z}_k - \alpha_k B \nabla g(B \tilde{z}_k)$, i.e.
+\[
+z_{k+1} = z_k - \alpha_k B^2 \nabla g(z_k).
+\]
+The choice of $B$ matters: on a strongly convex quadratic, $B = (\nabla^2 g(z_1))^{-1/2}$ and $\alpha_1 = 1$ give $z_2 = z^*$, one iteration of Newton's method.
+Each iteration minimizes the model
+\[
+q_k(z) = g(z_k) + \nabla g(z_k)^T(z - z_k) + \frac{1}{2} (z - z_k)^T B^{-2} (z - z_k):
+\]
+$B^{-2} = I$ for the gradient method, $B^{-2} = \nabla^2 g(z_k)$ for Newton's method.
+
+\end{frame}
+
+\begin{frame}{Second-order methods: the stochastic case}
+
+\begin{itemize}
+\item
+Batch: Newton's method converges quadratically near a strong minimizer.
+\item
+Stochastic: whatever the scaling, the rate cannot be better than sublinear (Agarwal et al., 2012), but the {\red constant} can improve. The constants of SG depend on $L/c$; if $H_k \rightarrow \nabla^2 g(z^*)^{-1}$ in $d(z_k, \xi_k) = H_k \nabla_z G(z_k, \xi_k)$, the constant no longer depends on the conditioning (Bottou and Le Cun, 2005).
+\item
+Such scaled directions satisfy \textbf{A.2}\,b): the theory of SG still applies.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Subsampled Hessian-free Newton}
+
+Newton step $\nabla^2 g(z_k) s_k = -\nabla g(z_k)$, solved {\blue inexactly} by the conjugate gradient (CG) method, which only needs Hessian-vector products: they cost a small multiple of a gradient, without forming the Hessian.
+
+\medskip
+
+Stochastic version: the gradient on $N_k$ draws, the Hessian on a {\blue smaller} sample of $N_k^H$ draws, as the step tolerates more noise in the Hessian than in the gradient:
+\[
+\frac{1}{N_k^H} \sum_{i=1}^{N_k^H} \nabla_{zz}^2 G(z_k, \xi^H_{k,i}) \, s
+= - \frac{1}{N_k} \sum_{i=1}^{N_k} \nabla_z G(z_k, \xi_{k,i}),
+\]
+solved by at most $\text{maxcg}$ CG iterations, followed by a backtracking line search on the sampled objective.
+
+\end{frame}
+
+\begin{frame}{Subsampled Hessian-free Newton (cont'd)}
+
+\begin{itemize}
+\item
+Cost: $\text{maxcg} \times \text{factor} \times \text{gcost} + \text{gcost}$, where a Hessian-vector product costs $\text{factor} \times \text{gcost}$. With $\text{maxcg} \times \text{factor} \approx 1$, an iteration costs a small multiple of a gradient estimate.
+\item
+Only worthwhile when $N_k$ is large; otherwise the noisy gradients would require $N_k^H > N_k$.
+\item
+With full gradients and exact Hessians, the rate is linear, superlinear or quadratic, depending on the accuracy of the CG solutions; with subsampled Hessians, no rate faster than linear is known, but far fewer iterations are needed in practice.
+\item
+Nonconvex problems: trust regions, CG stopped at directions of negative curvature, or Gauss--Newton approximations, always positive semidefinite.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Stochastic quasi-Newton methods}
+
+BFGS: $z_{k+1} = z_k - \alpha_k H_k \nabla g(z_k)$, with $s_k := z_{k+1} - z_k$, $v_k := \nabla g(z_{k+1}) - \nabla g(z_k)$ and
+\[
+H_{k+1} = \left( I - \frac{v_k s_k^T}{s_k^T v_k} \right)^T H_k \left( I - \frac{v_k s_k^T}{s_k^T v_k} \right) + \frac{s_k s_k^T}{s_k^T v_k},
+\]
+which satisfies the secant equation $H_{k+1} v_k = s_k$. Locally superlinear, with first derivatives only; L-BFGS keeps the last $\ell$ pairs $(s_j, v_j)$ and computes $H_k \nabla g(z_k)$ in $4\ell m$ operations.
+
+\end{frame}
+
+\begin{frame}{Stochastic quasi-Newton methods (cont'd)}
+
+Stochastic version, $z_{k+1} = z_k - \alpha_k H_k d(z_k, \xi_k)$:
+\begin{itemize}
+\item
+the rate stays sublinear; the hope is a better constant;
+\item
+cost: with $\ell = 5$ and one draw, 20 times an SG iteration: mini-batches of 20 to 50 draws at least make the overhead marginal;
+\item
+differences of noisy gradients give poor curvature estimates, whose effect lingers, since BFGS overwrites its approximation; $s_k^T v_k > 0$ is needed.
+\end{itemize}
+Remedies:
+\begin{itemize}
+\item
+compute both gradients of $v_k$ on the same draws (two gradient estimates per iteration);
+\item
+use $v_k := (\text{subsampled Hessian}) \, s_k$;
+\item
+update the pairs only every 10 to 20 iterations, with a larger sample, to amortize their cost.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Diagonal scaling}
+
+$z_{k+1} = z_k - \alpha_k D_k d(z_k, \xi_k)$, with $D_k$ diagonal: an overhead of $O(m)$ operations.
+\begin{itemize}
+\item
+$D_k^{-1} \approx$ the diagonal of the Hessian or of the Gauss--Newton matrix: an iteration costs about twice an SG iteration, and typically converges only about three times faster; it acts as a periodic retuning of SG.
+\item
+Curvature can mislead: for $g(z) = \frac{1}{2} z_1^2 + \log(e^{z_2} + e^{-z_2})$ at $(3,3)$, $-\nabla g \approx (-3, -1)$, but $-(\nabla^2 g)^{-1} \nabla g \approx (-3, -101)$, which needs a tiny step. Batch methods rely on a line search; stochastic methods cannot easily.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Diagonal scaling without curvature}
+
+Rather than approximate the curvature, ensure equal progress along each axis, with a running average of the squared components of the direction.
+
+\medskip
+
+{\blue RMSprop}:
+\[
+[R_k]_i = (1 - \lambda) [R_{k-1}]_i + \lambda [d(z_k, \xi_k)]_i^2,
+\qquad
+[z_{k+1}]_i = [z_k]_i - \frac{\alpha}{\sqrt{[R_k]_i + \eta}} \, [d(z_k, \xi_k)]_i,
+\]
+with $\lambda \in (0,1)$ and a small $\eta > 0$: the rescaled components have a second moment close to 1. Very effective on deep networks; Adam (Kingma and Ba, 2014) is one of its empirical improvements.
+
+\medskip
+
+{\blue AdaGrad} replaces the running average by a sum:
+\[
+[R_k]_i = [R_{k-1}]_i + [d(z_k, \xi_k)]_i^2,
+\]
+which gives a diminishing step $\alpha / \sqrt{[R_k]_i + \eta}$ per component. Designed for convex problems, where SG theory suggests steps in $O(1/\sqrt{k})$; in deep learning, its steps often decrease too aggressively early on.
+
+\end{frame}
+
+\begin{frame}{Other methods}
+
+Not covered here (article, sections 7 and 8):
+\begin{itemize}
+\item
+gradient methods with {\blue momentum}, e.g. the heavy ball method
+\[
+z_{k+1} = z_k - \alpha \nabla g(z_k) + \beta (z_k - z_{k-1});
+\]
+\item
+{\blue accelerated} gradient methods (Nesterov);
+\item
+coordinate descent, in the primal or the dual;
+\item
+proximal gradient and proximal Newton methods for regularized problems;
+\item
+alternating direction methods, expectation-maximization, \ldots
+\end{itemize}
+
+\end{frame}
 
 \begin{frame}
-	\frametitle{Analysis}
-	
-	More details at:
-	\begin{itemize}
-		\item 
-		\url{https://icml.cc/2016/tutorials/part-2.pdf}
-		\item 
-		\url{https://icml.cc/2016/tutorials/part-3.pdf}
-	\end{itemize}
-	
-	We will refer to this material.
-	
+\frametitle{Further reading}
+\footnotesize
+
+\begin{itemize}
+\item
+H. Robbins and S. Monro, A stochastic approximation method, {\it Annals of Mathematical Statistics} 22(3), 400--407, 1951.
+\item
+B.T. Polyak and A.B. Juditsky, Acceleration of stochastic approximation by averaging, {\it SIAM Journal on Control and Optimization} 30(4), 838--855, 1992.
+\item
+A. Nemirovski, A. Juditsky, G. Lan and A. Shapiro, Robust stochastic approximation approach to stochastic programming, {\it SIAM Journal on Optimization} 19(4), 1574--1609, 2009.
+\item
+S. Bhatnagar, H.L. Prasad and L.A. Prashanth, {\it Stochastic Recursive Algorithms for Optimization: Simultaneous Perturbation Methods}, Springer, 2013.
+\item
+J.R. Birge and F. Louveaux, {\it Introduction to Stochastic Programming}, 2nd edition, Springer, 2011, section 9.3 (stochastic quasi-gradient methods).
+\item
+S. Kim, R. Pasupathy and S.G. Henderson, A guide to sample average approximation, in M.C. Fu (ed.), {\it Handbook of Simulation Optimization}, Springer, 207--243, 2015.
+\item
+J.O. Royset and R. Szechtman, Optimal budget allocation for sample average approximation, {\it Operations Research} 61(3), 762--776, 2013.
+\item
+R. Pasupathy, P. Glynn, S. Ghosh and F.S. Hashemi, On sampling rates in simulation-based recursions, {\it SIAM Journal on Optimization} 28(1), 45--73, 2018.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Further reading: Bottou, Curtis and Nocedal}
+\footnotesize
+
+\begin{itemize}
+\item
+L. Bottou, F.E. Curtis and J. Nocedal, Optimization methods for large-scale machine learning, {\it SIAM Review} 60(2), 223--311, 2018, \url{https://doi.org/10.1137/16M1080173}; preprint \url{https://arxiv.org/abs/1606.04838}.
+\begin{itemize}
+\footnotesize
+\item[] Sections 3--4: SG and its analysis; section 5: noise reduction; section 6: second-order methods; sections 7--8: other methods, regularized models.
+\end{itemize}
+\item
+Tutorial of the same authors at ICML 2016, Optimization Methods for Machine Learning:
+\begin{itemize}
+\footnotesize
+\item[] part II, The theory of SG, \url{https://icml.cc/2016/tutorials/part-2.pdf};
+\item[] part III, Beyond SG: noise reduction and second-order methods, \url{https://icml.cc/2016/tutorials/part-3.pdf}.
+\end{itemize}
+\end{itemize}
+
+\medskip
+
+References cited in the slides, through the article: Agarwal, Bartlett, Ravikumar and Wainwright (2012); Bottou (1998); Bottou and Bousquet (2008); Bottou and Le Cun (2005); Defazio, Bach and Lacoste-Julien (2014); Johnson and Zhang (2013); Kingma and Ba (2014); Polyak (1991); Raginsky and Rakhlin (2011); Ruppert (1988); Schmidt, Le Roux and Bach (2017).
+
 \end{frame}
 
 \end{document}

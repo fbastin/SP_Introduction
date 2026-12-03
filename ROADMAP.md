@@ -428,6 +428,32 @@ Liens :
 
 ---
 
+## Slides — `slides/11. Stochastic gradient descent.tex`
+
+- [x] **Relecture et intégration des sources de Bottou, Curtis et Nocedal (2026-12-03, demandée)** (46 $\to$ 72 pages). Le deck s'arrêtait au théorème à pas fixe et renvoyait, pour la suite, aux tutoriels de l'ICML 2016 (« We will refer to this material »). Il couvre maintenant les sections 3 à 6 de l'article de *SIAM Review*, avec les parties II et III des tutoriels ; chaque énoncé repris renvoie à son numéro dans l'article.
+  - **Sources lues** (texte intégral extrait des PDF) : Bottou, Curtis et Nocedal, *Optimization Methods for Large-Scale Machine Learning*, *SIAM Review* 60(2), 223--311, 2018 (OneDrive, `Articles/SIAM Review/BottCurtNoce18.pdf`) ; tutoriels de l'ICML 2016, partie II (*The theory of SG*) et partie III (*Beyond SG: Noise Reduction and Second-Order Methods*) (OneDrive, `Cours/IFT6512/Ressources/SG/part-2.pdf` et `part-3.pdf` ; `part-3b.pdf` est une autre version de la partie III) ; guide de Kim, Pasupathy et Henderson (<https://people.orie.cornell.edu/shane/pubs/SAAGuide.pdf>, sections 6.1 et 6.2, théorème 17) pour la partie SA/SAA ; Birge et Louveaux, 2e édition, section 9.3. Notices bibliographiques vérifiées sur Crossref.
+  - **Notation alignée sur les decks 09 et 10** : $z$, $g$, $G(z, \bsxi)$, $g^*$, $\hat g_N$, $z_N^*$, $v_N$. La direction stochastique, $g(w_k, \xi_k)$ dans l'article, devient $d(z_k, \xi_k)$, puisque $g$ est l'objectif des decks 09 à 11 (correspondance donnée en note). $N$ est réservé à la taille d'échantillon et $k$ aux itérations (l'ancien texte utilisait $n$ pour les deux). Le budget de calcul du guide, $c$, devient $C$, $c$ étant la constante de forte convexité. Les hypothèses 4.1, 4.3 et 4.5 de l'article sont notées **A.1** à **A.3** ; $J$ est la longueur de la boucle interne de SVRG, $\ell$ la mémoire de L-BFGS.
+  - **Corrections** :
+    - borne inférieure $f_{lb}(x)$, écrite comme une fonction $\to$ scalaire $g_{\inf}$ ; $\mu < \mu_G$ $\to$ $\mu_G \geq \mu$ (hypothèse 4.3) ;
+    - preuve du théorème à pas fixe : exposant faux (c'est $k-1$ en partant de $z_1$) et limite fausse ; la contraction $0 < \overline\alpha c\mu \leq c/L \leq 1$ est maintenant justifiée ;
+    - définition du minimiseur fort : $\epsilon^*$ non défini, exemple $x^4$ incohérent ; remplacée par *Local strong convexity* ($\nabla^2 g(z^*) \succ 0$ ; $z^4$ strictement mais pas fortement convexe), reliée aux minimiseurs du deck 09 ;
+    - forte convexité : $\mu$ utilisé à la place de $c$ dans une implication, « $m = 2$ » $\to$ $c = 2$ ;
+    - indices des formules du mini-lot, du gradient complet et du risque empirique ;
+    - apprentissage actif : la paraphrase du tutoriel était inexacte (la loi multinomiale porte sur les exemples d'apprentissage et dépend de l'itéré) ;
+    - une diapo d'hypothèses sans résultat, doublée par les hypothèses suivantes, est retirée ;
+    - la « variance » d'un vecteur aléatoire est la trace de sa matrice de covariance ;
+    - `ulem` soulignait tous les `\emph` ; préambule nettoyé (`amsthm`, `listings`, `epstopdf`, définitions inutilisées).
+  - **Partie SA/SAA, vérifiée sur le guide** : normalité asymptotique, $O_p$ et $o_p$, complexité $O_p(C^{-1/2})$ ; moyenne de Polyak--Ruppert avec $\gamma \in (\frac12, 1)$ (le guide écrit $(0,1)$ ; signalé en note) ; ordres de convergence du solveur (sous-linéaire, linéaire, superlinéaire) ; théorème de Royset et Szechtman (2013) avec $C = N \times k$, taux $C^{-p/(2p+1)}$, $(C/\log C)^{-1/2}$ et $(C/\log\log C)^{-1/2}$ ; interprétation reliée à l'approximation rétrospective du deck 10.
+  - **Ajouts, d'après l'article et les tutoriels** :
+    - analyse de SG : preuves des lemmes 4.2 et 4.4 ; conséquences de la forte convexité ($2c(g - g^*) \leq \|\nabla g\|^2$, $c \leq L$) ; tableau convexe, strictement, fortement convexe ; espérance totale ; théorème 4.6 avec preuve et interprétation (nombres de conditionnement $L/c$ et $M/c$) ; réduction du pas de moitié (figure d'après la figure 4.1, taux effectif $O(1/k)$, $g^* \approx 2g_{\alpha/2} - g_\alpha$) ; théorème 4.7 avec preuve, choix $\beta = 2/(c\mu)$, exemple de Nemirovski et al. (2009) ; retour au taux de SA (inégalité de Markov, borne inférieure d'Agarwal et al. 2012 et de Raginsky et Rakhlin 2011) ; mini-lots ;
+    - cas non convexe : théorèmes 4.8 et 4.10 avec preuves, théorème 4.9, corollaires 4.11 et 4.12 ;
+    - apprentissage à grande échelle (section 4.4, d'après Bottou et Bousquet 2008, tableau 4.1, trois diapos) et fragilité du comportement asymptotique de SG (section 4.5) ;
+    - au-delà de SG : schéma d'après la figure 3.3 ; théorème 5.1 avec preuve complète, corollaire 5.2, théorème 5.3, test d'échantillonnage adaptatif (5.11)--(5.12), rapprochés de l'approximation rétrospective, de Pasupathy et al. (2018) et de la région de confiance du deck 10 ; SVRG, SAGA, SAG et bilan $\kappa^2/\epsilon$ contre $(N + \kappa)\log(1/\epsilon)$ (l'erreur d'estimation $z_N^* - z^*$ du deck 09 subsiste) ; moyenne des itérés ;
+    - méthodes du second ordre : invariance d'échelle, Newton sans hessienne sous-échantillonné, quasi-Newton stochastique, mise à l'échelle diagonale (exemple de la section 6.5, RMSprop, AdaGrad, Adam) ; les méthodes des sections 7 et 8 sont seulement nommées ;
+    - deux diapos de bibliographie.
+  - **Non résolu** : le commentaire `%% AJOUTER DISCUSSION BIRGE ET LOUVEAUX P128` est conservé. Dans la 2e édition, la page 128 traite des contraintes probabilistes ; la discussion pertinente (gradient quasi-stochastique) est la section 9.3, maintenant citée. La page 43 de la partie II des tutoriels donne $T \sim 1/n$ pour SG ; le tableau 4.1 de l'article donne $1/\epsilon$, retenu.
+  - **Compilation** : `make`, 72 pages, 0 erreur, 0 `Overfull`, 0 `Underfull` ; PDF synchronisé.
+
 ## Background — `background/lp_background.tex`
 
 - [x] **Revue de couverture** : le rappel donnait forme standard, solutions de base, théorème fondamental, dualité (faible, forte, table de conversion, dérivation KKT). Confronté à ce que les decks mobilisent réellement, il manquait trois résultats — ajoutés, énoncés sans démonstration :
