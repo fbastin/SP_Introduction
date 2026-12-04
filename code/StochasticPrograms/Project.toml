@@ -6,3 +6,6 @@ HiGHS = "87dc4568-4c63-4d18-b0c0-bb2238e4078b"
 MathOptInterface = "b8f27783-ece8-5eb3-8dc8-9495eed66fee"
 RandomDataStreams = "dc077566-edc2-11e8-0ce0-7d758bb9a5d1"
 StochasticPrograms = "8b8459f2-c380-502b-8633-9aed2d6c2b35"
+
+[sources]
+StochasticPrograms = {rev = "master", url = "https://github.com/fbastin/StochasticPrograms.jl"}
