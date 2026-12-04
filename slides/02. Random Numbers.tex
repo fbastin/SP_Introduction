@@ -1300,8 +1300,8 @@ Y &= R \sin(\theta)
 \begin{frame}
 \frametitle{What \texttt{randn()} really does: the ziggurat}
 
-Neither inversion nor Box-Muller: most libraries (Julia, R, NumPy) draw normal variates with
-the {\blue ziggurat} method (Marsaglia and Tsang, 2000).
+Neither inversion nor Box-Muller: Julia and NumPy draw normal variates with the
+{\blue ziggurat} method (Marsaglia and Tsang, 2000); R uses inversion by default.
 
 \vspace{0.2cm}
 
@@ -1338,7 +1338,7 @@ _rand52(r, ::Type\{Float64\}) = reinterpret(UInt64, rand(r, CloseOpen12()))
 
 \vspace{-0.1cm}
 MRG32k3a is \texttt{Float64}-native and returns a multiple of $1/m_1$, $m_1 = 2^{32}-209$: some 32
-random bits, stretched over a 52-bit mantissa. On $10^6$ draws (\texttt{RandomDataStreams} v0.2.0):
+random bits, stretched over a 52-bit mantissa. On $10^6$ draws of the ziggurat (\texttt{randn} of RandomDataStreams up to v0.3.0):
 
 \begin{center}
 \begin{footnotesize}
@@ -1347,7 +1347,7 @@ random bits, stretched over a 52-bit mantissa. On $10^6$ draws (\texttt{RandomDa
  & MRG32k3a stream & Xoshiro256++ stream \\
 \hline
 $P(\mbox{lowest bit} = 1)$ & {\red $0.334$} & $0.500$ \\
-\texttt{randn}: mean / std & {\red $+0.340$ / $0.940$} & $+0.000$ / $1.000$ \\
+ziggurat: mean / std & {\red $+0.340$ / $0.940$} & $+0.000$ / $1.000$ \\
 \hline
 \end{tabular}
 \end{footnotesize}
@@ -1357,8 +1357,9 @@ That bit is the \emph{sign}: magnitudes are right, two draws out of three are po
 \texttt{rand(rng, Normal())} and \texttt{MvNormal} inherit it, inversion does not, and SmallCrush
 cannot see it --- it tests the uniforms, which are sound.
 
-{\blue Rule of thumb}: draw normals from a \texttt{UInt64}-native stream (xoshiro, PCG, Philox), or
-by inversion --- a bit-level method is a tacit contract with the generator, unenforced.
+{\blue Rule of thumb}: draw normals by inversion, as \texttt{randn} does on every stream since v0.4.0,
+or from a \texttt{UInt64}-native stream --- a bit-level method is a tacit contract with the
+generator, unenforced.
 
 \end{frame}
 
